@@ -1,0 +1,101 @@
+<!doctype html>
+{% from "platform/macros.html" import icon with context %}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}bbq-me{% endblock %}</title>
+  <meta name="htmx-config" content='{"extensions": "sse"}'>
+  <link rel="preload" href="/static/vendor/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/diff2html/diff2html.min.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <script>
+    // Before first paint: the stored manual theme, if any (app.js owns the toggle).
+    try {
+      const t = localStorage.getItem("bbq-me-theme"); if (t === "plan-light" || t === "plan-dark") document.documentElement.dataset.theme = t;
+      const z = localStorage.getItem("bbq-me-text-size"); if (z === "s" || z === "l") document.documentElement.dataset.textSize = z;
+    } catch (_) {}
+  </script>
+  <script src="/static/vendor/htmx/htmx.min.js" defer></script>
+  <script src="/static/vendor/htmx/hx-sse.min.js" defer></script>
+  <script src="/static/vendor/sortable/Sortable.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body class="min-h-screen bg-base-100 text-base-content antialiased">
+  {# One thin bar: where you are (session, phase tabs, what waits for you) and the display settings.
+     Sticky, so the way to the next part is always one click or one key away. #}
+  <header class="app-bar sticky top-0 z-30 border-b border-base-300 bg-base-200/95 backdrop-blur-sm">
+    <div class="mx-auto flex min-h-11 w-full max-w-6xl flex-wrap items-center gap-x-2 px-4">
+      <a href="/" class="order-0 shrink-0 whitespace-nowrap font-semibold tracking-tight" aria-label="{{ _('All sessions') }}">bbq-me</a>
+      {% block bar %}{% endblock %}
+      <span class="contents" hx-get="/ui/servers" hx-trigger="load" hx-swap="outerHTML"></span>
+      <details class="dropdown dropdown-end order-4 ml-auto shrink-0" data-menu>
+        <summary class="btn btn-ghost btn-sm btn-square" aria-label="{{ _('Display settings') }}" title="{{ _('Display settings') }}">
+          {{ icon('sliders') }}
+        </summary>
+        <div class="dropdown-content z-40 mt-1 flex w-60 flex-col gap-3 rounded-box border border-base-300 bg-base-100 p-3 text-sm shadow-md">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-base-content/80">{{ _('Text size') }}</span>
+            <div class="join" role="group" aria-label="{{ _('Text size') }}">
+              <button type="button" class="btn btn-sm join-item px-2.5 text-xs" data-text-size="s" aria-label="{{ _('Smaller text') }}" title="{{ _('Smaller text') }}">A</button>
+              <button type="button" class="btn btn-sm join-item px-2.5 text-sm" data-text-size="m" aria-label="{{ _('Normal text') }}" title="{{ _('Normal text') }}">A</button>
+              <button type="button" class="btn btn-sm join-item px-2.5 text-base" data-text-size="l" aria-label="{{ _('Larger text') }}" title="{{ _('Larger text') }}">A</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-base-content/80">{{ _('Theme') }}</span>
+            <button type="button" class="btn btn-sm gap-1.5 js-theme-toggle">{{ icon('contrast') }}{{ _('Light / dark') }}</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost justify-between" data-show-modal="shortcuts">
+            {{ _('Keyboard shortcuts') }}<kbd class="kbd kbd-sm">?</kbd>
+          </button>
+          <form method="post" action="/ui/lang" class="flex items-center justify-between gap-2">
+            <span class="text-base-content/80">{{ _('Language') }}</span>
+            <input type="hidden" name="next" value="{{ request.url.path }}">
+            <div class="join">
+              <button name="lang" value="en" class="btn btn-sm join-item {{ 'btn-active' if lang == 'en' }}" lang="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}">EN</button>
+              <button name="lang" value="de" class="btn btn-sm join-item {{ 'btn-active' if lang == 'de' }}" lang="de" aria-pressed="{{ 'true' if lang == 'de' else 'false' }}">DE</button>
+            </div>
+          </form>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main class="mx-auto w-full max-w-6xl px-4 py-3 sm:py-4">
+    {% block content %}{% endblock %}
+  </main>
+  <dialog id="comment-dialog" class="modal" aria-labelledby="comment-dialog-title">
+    <div class="modal-box max-w-xl" id="comment-dialog-body"></div>
+    <form method="dialog" class="modal-backdrop"><button>{{ _('Close') }}</button></form>
+  </dialog>
+  {# Nearly the whole window, for what needs room (a commit's changes): [data-open-wide] loads into it. #}
+  <dialog id="wide-dialog" class="modal" aria-labelledby="wide-dialog-title">
+    <div class="modal-box flex h-[calc(100dvh-2rem)] max-h-none w-[calc(100vw-2rem)] max-w-[112rem] flex-col p-0" id="wide-dialog-body"></div>
+    <form method="dialog" class="modal-backdrop"><button>{{ _('Close') }}</button></form>
+  </dialog>
+  {# The keyboard sheet: ? anywhere outside a text field, or the display menu. #}
+  <dialog id="shortcuts" class="modal" aria-labelledby="shortcuts-title">
+    <div class="modal-box max-w-lg">
+      <h2 id="shortcuts-title" class="text-lg font-semibold">{{ _('Keyboard') }}</h2>
+      {% set groups = [
+        (_('Everywhere'), [('[ ]', _('Previous / next part')), ('← →', _('Between the parts, in the top bar')), ('?', _('This sheet')), ('Esc', _('Close a menu or dialog'))]),
+        (_('BBQing'), [('1–9', _('Pick a choice')), ('0', _('Let the agent decide')), ('↵', _('Send the answer; on an untouched question: the recommendation')), ('⌘ ↵', _('Send from a text field')), ('J K', _('Walk the other questions; ↵ opens one'))]),
+        (_('Decisions'), [('J K', _('Next / previous line of the record')), ('↵', _('Comment on the line'))]),
+        (_('Plan'), [('J K', _('Next / previous step')), ('O', _('Open or close the step')), ('G', _('Pause for a review after the step, or not')), ('↑ ↓', _('Move the step, on its handle'))]),
+        (_('Execution'), [('J K', _('Walk the steps; ↵ shows one in full')), ('↵', _('Comment on the line, on a line number'))]),
+      ] %}
+      {% for title, keys in groups %}
+      <h3 class="mt-4 text-sm font-semibold text-base-content/80">{{ title }}</h3>
+      <dl class="mt-1 grid grid-cols-[6rem_1fr] gap-x-4 gap-y-1.5">
+        {% for k, what in keys %}
+        <dt class="flex gap-1">{% for part in k.split(' ') %}<kbd class="kbd kbd-sm">{{ part }}</kbd>{% endfor %}</dt><dd>{{ what }}</dd>
+        {% endfor %}
+      </dl>
+      {% endfor %}
+      <form method="dialog" class="mt-5 flex justify-end"><button class="btn btn-sm">{{ _('Close') }}</button></form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>{{ _('Close') }}</button></form>
+  </dialog>
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

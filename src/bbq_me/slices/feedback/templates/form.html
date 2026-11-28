@@ -1,0 +1,23 @@
+<form hx-post="/ui/sessions/{{ session_id }}/feedback" hx-target="this" hx-swap="outerHTML"
+      hx-status:422="target:find .js-errors swap:innerHTML" hx-status:409="target:find .js-errors swap:innerHTML"
+      class="flex flex-col gap-3">
+  <div>
+    <h3 id="comment-dialog-title" class="text-lg font-semibold">{{ _('Comment for the agent') }}</h3>
+    <p class="text-sm text-base-content/75">{{ _('On') }} {{ (label or target) | inline }}</p>
+  </div>
+  {% if quote and target.startswith('adr') %}<div class="prose max-h-40 max-w-none overflow-auto rounded-field bg-base-200 px-3 py-2 text-base-content/85">{{ quote | markdown }}</div>
+  {% elif quote %}<pre class="overflow-x-auto rounded-field bg-base-200 px-2 py-1 font-mono text-sm">{{ quote }}</pre>{% endif %}
+  <input type="hidden" name="target" value="{{ target }}">
+  <input type="hidden" name="label" value="{{ label }}">
+  {% if quote %}<input type="hidden" name="quote" value="{{ quote }}">{% endif %}
+  <textarea name="body" rows="5" required class="textarea w-full" autofocus aria-label="{{ _('Comment') }}"
+            placeholder="{{ _('What should the agent change or consider? Markdown works.') }}"></textarea>
+  <div class="js-errors empty:hidden"></div>
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-sm text-base-content/70"><kbd class="kbd kbd-xs">⌘</kbd> <kbd class="kbd kbd-xs">↵</kbd> {{ _('sends') }}</span>
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-sm btn-ghost" data-close-dialog>{{ _('Cancel') }}</button>
+      <button class="btn btn-sm btn-primary">{{ _('Send to the agent') }}</button>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,1269 @@
+# English translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-26 21:08+0100\n"
+"PO-Revision-Date: 2026-11-10 01:27+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: en <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#, python-format
+msgid "%(done)s of %(all)s files"
+msgstr ""
+
+#, python-format
+msgid "%(done)s of %(all)s planned files changed"
+msgstr ""
+
+#, python-format
+msgid "%(done)s of %(all)s steps done"
+msgstr ""
+
+#, python-format
+msgid "%(n)s later steps build on it"
+msgstr ""
+
+#, python-format
+msgid "%(num)s changed line"
+msgid_plural "%(num)s changed lines"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s commit"
+msgid_plural "%(num)s commits"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s file"
+msgid_plural "%(num)s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s other repository"
+msgid_plural "%(num)s other repositories"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s skipped"
+msgid_plural "%(num)s skipped"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s source"
+msgid_plural "%(num)s sources"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s step"
+msgid_plural "%(num)s steps"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s step done"
+msgid_plural "%(num)s steps done"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s step needs a careful review:"
+msgid_plural "%(num)s steps need a careful review:"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s step will be executed"
+msgid_plural "%(num)s steps will be executed"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid ""
+"%(path)s cannot be read from the repository right now. It may have been "
+"moved or not committed yet; the agent can point to it with `bbq-me grill "
+"revise --adr <path>`."
+msgstr ""
+
+msgid "A lot to review at once"
+msgstr ""
+
+msgid "About the earlier text:"
+msgstr ""
+
+#, python-format
+msgid "Accept %(num)s recommendation"
+msgid_plural "Accept %(num)s recommendations"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Add a note"
+msgstr ""
+
+msgid "After a copper box the agent pauses for your review."
+msgstr ""
+
+msgid "Agent"
+msgstr ""
+
+msgid "Agent working"
+msgstr ""
+
+msgid "All done"
+msgstr ""
+
+msgid "All sessions"
+msgstr ""
+
+msgid "Answered"
+msgstr ""
+
+msgid "Approve"
+msgstr ""
+
+msgid "Approve and freeze"
+msgstr ""
+
+#, python-format
+msgid "Approve revision %(n)s?"
+msgstr ""
+
+msgid "Approve, plan next"
+msgstr ""
+
+msgid ""
+"Arrows point from a step to the steps that need it. Click a box to open "
+"its step; red marks an order problem, dashed a skipped step."
+msgstr ""
+
+msgid "Ask Claude to plan a change with bbq-me; it starts a session with:"
+msgstr ""
+
+msgid "Ask the agent to split it, or pause for a review after it."
+msgstr ""
+
+msgid "BBQing"
+msgstr ""
+
+#, python-format
+msgid "BBQing done: %(num)s question answered, the decisions are recorded."
+msgid_plural "BBQing done: %(num)s questions answered, the decisions are recorded."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Background"
+msgstr ""
+
+msgid "Background & sources"
+msgstr ""
+
+msgid "Between the parts, in the top bar"
+msgstr ""
+
+#, python-format
+msgid "Blocked at step %(n)s:"
+msgstr ""
+
+msgid "Blocked at this step."
+msgstr ""
+
+msgid "Branch"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Changed in the last rewrite"
+msgstr ""
+
+msgid "Changed, but not in the plan:"
+msgstr ""
+
+msgid "Click or focus a line number and press Enter to comment on that line."
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Close a menu or dialog"
+msgstr ""
+
+msgid "Collapse"
+msgstr ""
+
+msgid "Comment"
+msgstr ""
+
+msgid "Comment for the agent"
+msgstr ""
+
+#, python-format
+msgid ""
+"Comment on any line: point at it and click the bubble, or walk the lines "
+"with %(keys)s and press %(enter)s. The agent then rewrites the record."
+msgstr ""
+
+#, python-format
+msgid "Comment on line %(n)s"
+msgstr ""
+
+#, python-format
+msgid "Comment on step %(n)s"
+msgstr ""
+
+msgid ""
+"Comment on the decision record, a plan step, a commit or a single diff "
+"line. The agent reads every comment and replies here."
+msgstr ""
+
+msgid "Comment on the line"
+msgstr ""
+
+msgid "Comment on the line, on a line number"
+msgstr ""
+
+msgid "Comment on the whole record"
+msgstr ""
+
+msgid "Comment on this commit"
+msgstr ""
+
+msgid "Comment on this line"
+msgstr ""
+
+msgid "Comment on this step"
+msgstr ""
+
+msgid "Comment sent"
+msgstr ""
+
+msgid "Comments"
+msgstr ""
+
+msgid "Complex step"
+msgstr ""
+
+msgid "Consider asking the agent to split it into smaller plans."
+msgstr ""
+
+msgid "Contents"
+msgstr ""
+
+msgid "Create session"
+msgstr ""
+
+msgid "Decisions"
+msgstr ""
+
+msgid "Dependencies"
+msgstr ""
+
+msgid "Dependency graph of the steps"
+msgstr ""
+
+msgid "Display settings"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Draft saved"
+msgstr ""
+
+msgid "Drag, or use ↑ ↓"
+msgstr ""
+
+msgid "Earlier"
+msgstr ""
+
+msgid "Effort"
+msgstr ""
+
+msgid ""
+"Every question is answered. The record appears here; follow-up questions,"
+" if any, arrive under BBQing."
+msgstr ""
+
+msgid "Every step is done. Waiting for the agent to close the session."
+msgstr ""
+
+msgid ""
+"Everything is answered. The agent reads your answers; follow-up questions"
+" appear here, the decision record under Decisions."
+msgstr ""
+
+msgid "Everywhere"
+msgstr ""
+
+msgid "Execution"
+msgstr ""
+
+msgid "Expected impact on the codebase"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+msgid "Fix the order"
+msgstr ""
+
+#, python-format
+msgid "Follow-up to question %(n)s"
+msgstr ""
+
+msgid "Graph"
+msgstr ""
+
+msgid "Impact"
+msgstr ""
+
+msgid "In review"
+msgstr ""
+
+msgid "Include again"
+msgstr ""
+
+msgid ""
+"It appears here as soon as it is ready. You can then reorder, skip and "
+"comment on its steps, and approve it."
+msgstr ""
+
+#, python-format
+msgid "It pauses for your review after step %(steps)s."
+msgid_plural "It pauses for your review after steps %(steps)s."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "Keyboard shortcuts"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Larger text"
+msgstr ""
+
+msgid "Larger view"
+msgstr ""
+
+msgid "Later"
+msgstr ""
+
+msgid "Let the agent decide"
+msgstr ""
+
+msgid "Light / dark"
+msgstr ""
+
+msgid "Linked by the Plan-Step trailer in the commit message"
+msgstr ""
+
+#, python-format
+msgid "Move step %(n)s: %(title)s"
+msgstr ""
+
+msgid "Move the step, on its handle"
+msgstr ""
+
+msgid "Needed by"
+msgstr ""
+
+msgid "Needs"
+msgstr ""
+
+msgid "New session"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Next / previous line of the record"
+msgstr ""
+
+msgid "Next / previous step"
+msgstr ""
+
+#, python-format
+msgid "Next: %(part)s"
+msgstr ""
+
+msgid "No comments yet"
+msgstr ""
+
+msgid "No commits are linked to this step."
+msgstr ""
+
+msgid "No commits yet."
+msgstr ""
+
+msgid "No sessions yet"
+msgstr ""
+
+msgid "Normal text"
+msgstr ""
+
+msgid "Not done"
+msgstr ""
+
+msgid "Not yet"
+msgstr ""
+
+msgid "Note for the agent"
+msgstr ""
+
+msgid "Nothing open."
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Open comments"
+msgstr ""
+
+msgid "Open or close the step"
+msgstr ""
+
+msgid "Or create one yourself with the form."
+msgstr ""
+
+msgid "Other bbq-me servers on this machine"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Pause for a review after each"
+msgstr ""
+
+#, fuzzy
+msgid "Pause for a review after it"
+msgstr ""
+
+#, python-format
+msgid "Pause for a review after step %(n)s"
+msgstr ""
+
+msgid "Pause for a review after the step, or not"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+#, python-format
+msgid "Paused by %(name)s"
+msgstr ""
+
+msgid "Paused by you"
+msgstr ""
+
+msgid "Pick a choice"
+msgstr ""
+
+msgid "Pick as many as apply."
+msgstr ""
+
+msgid "Plan"
+msgstr ""
+
+msgid "Previous / next part"
+msgstr ""
+
+msgid "Progress of the execution"
+msgstr ""
+
+msgid "Question"
+msgstr ""
+
+msgid "Questions appear here one at a time. Nothing to do until then."
+msgstr ""
+
+msgid "Recommended:"
+msgstr ""
+
+msgid "Remove the review pause"
+msgstr ""
+
+msgid "Reopen"
+msgstr ""
+
+msgid "Reopen: the agent sees it as open again"
+msgstr ""
+
+msgid "Reorder: drag a step by its handle, or use ↑ ↓ on the handle."
+msgstr ""
+
+msgid "Repository"
+msgstr ""
+
+msgid "Repository path"
+msgstr ""
+
+msgid "Resolve"
+msgstr ""
+
+msgid "Resolve: mark it as handled; the agent stops listing it"
+msgstr ""
+
+msgid "Resume"
+msgstr ""
+
+msgid "Review carefully"
+msgstr ""
+
+msgid "Review this plan carefully"
+msgstr ""
+
+msgid "Reviewed, go on"
+msgstr ""
+
+msgid "Revision"
+msgstr ""
+
+#, python-format
+msgid "Revision %(n)s approved; the plan is frozen."
+msgstr ""
+
+msgid "Rewritten by the agent"
+msgstr ""
+
+msgid "Send answer"
+msgstr ""
+
+msgid "Send from a text field"
+msgstr ""
+
+msgid "Send the answer; on an untouched question: the recommendation"
+msgstr ""
+
+msgid "Send the recommendation"
+msgstr ""
+
+msgid "Send to the agent"
+msgstr ""
+
+msgid "Sent"
+msgstr ""
+
+msgid "Session id"
+msgstr ""
+
+msgid "Session parts"
+msgstr ""
+
+msgid "Sessions"
+msgstr ""
+
+msgid "Show or hide the comments on this line"
+msgstr ""
+
+msgid "Show revision"
+msgstr ""
+
+msgid "Show the latest"
+msgstr ""
+
+msgid "Show the plan as"
+msgstr ""
+
+msgid "Show these changes in a larger view"
+msgstr ""
+
+msgid "Skip the BBQing, start with the plan"
+msgstr ""
+
+msgid "Skip this step"
+msgstr ""
+
+msgid "Skipped"
+msgstr ""
+
+msgid "Smaller text"
+msgstr ""
+
+msgid "Sources"
+msgstr ""
+
+#, python-format
+msgid "Step %(n)s"
+msgstr ""
+
+msgid "Steps"
+msgstr ""
+
+msgid "Stop the agent before its next step, to comment in peace"
+msgstr ""
+
+msgid "Text size"
+msgstr ""
+
+msgid "The agent decides"
+msgstr ""
+
+msgid "The agent is preparing its first question…"
+msgstr ""
+
+msgid "The agent is working"
+msgstr ""
+
+#, python-format
+msgid "The agent is working on step %(n)s:"
+msgstr ""
+
+msgid "The agent is working on this step"
+msgstr ""
+
+msgid "The agent is writing the decision record…"
+msgstr ""
+
+msgid "The agent is writing the plan…"
+msgstr ""
+
+msgid "The agent needs you in the chat."
+msgstr ""
+
+msgid "The agent pauses here for your review"
+msgstr ""
+
+msgid ""
+"The agent plans once you approve it. Comment on any line that is off; it "
+"rewrites the record and asks you again."
+msgstr ""
+
+msgid "The agent sees it the next time it checks for feedback."
+msgstr ""
+
+msgid "The agent stops after each of these steps until you have looked at it"
+msgstr ""
+
+msgid ""
+"The agent stops before its next step. Comment on steps, commits or single"
+" lines, then let it go on."
+msgstr ""
+
+msgid "The agent waits here for your review"
+msgstr ""
+
+msgid ""
+"The agent waits, as you asked in the plan. Look at its commits, comment "
+"where needed, then let it go on."
+msgstr ""
+
+msgid ""
+"The agent writes your answers down as an architecture decision record "
+"(ADR) before it plans."
+msgstr ""
+
+msgid "The decision record appears here once the BBQing is done."
+msgstr ""
+
+msgid "The execution starts once the plan is approved."
+msgstr ""
+
+msgid "The plan builds on these decisions."
+msgstr ""
+
+msgid "The plan follows once the BBQing is done."
+msgstr ""
+
+msgid "The plan is frozen afterwards and the agent starts working on step 1."
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "This commit changes no files."
+msgstr ""
+
+msgid ""
+"This commit was linked before bbq-me stored diffs, and its repository is "
+"on another machine."
+msgstr ""
+
+msgid "This order breaks dependencies, so the plan cannot be approved yet:"
+msgstr ""
+
+msgid "This session has no decision record."
+msgstr ""
+
+msgid "This session skipped the BBQing."
+msgstr ""
+
+msgid "This sheet"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Update answer"
+msgstr ""
+
+#, python-format
+msgid "Waiting for the agent to start step %(n)s:"
+msgstr ""
+
+msgid "Waiting for the agent to start this step"
+msgstr ""
+
+msgid "Walk the other questions; ↵ opens one"
+msgstr ""
+
+msgid "Walk the steps; ↵ shows one in full"
+msgstr ""
+
+#, python-format
+msgid "What changed since revision %(n)s"
+msgstr ""
+
+msgid "What should the agent change or consider? Markdown works."
+msgstr ""
+
+msgid "You"
+msgstr ""
+
+msgid "You are looking at an older revision; changes here are not possible."
+msgstr ""
+
+msgid "Your answer"
+msgstr ""
+
+msgid "Your answers"
+msgstr ""
+
+msgid "Your approval"
+msgstr ""
+
+msgid "Your own answer, or anything the agent should know (optional)"
+msgstr ""
+
+msgid "Your review"
+msgstr ""
+
+#, python-format
+msgid "Your review of step %(n)s"
+msgstr ""
+
+msgid "Your review of the decision record"
+msgstr ""
+
+msgid "[ and ] step between the parts"
+msgstr ""
+
+#, python-format
+msgid "about %(n)s changed lines"
+msgstr ""
+
+msgid "after"
+msgstr ""
+
+msgid "agent"
+msgstr ""
+
+msgid "answered"
+msgstr ""
+
+msgid "approved"
+msgstr ""
+
+msgid "back in"
+msgstr ""
+
+msgid "being changed"
+msgstr ""
+
+msgid "blocked"
+msgstr ""
+
+msgid "by the agent"
+msgstr ""
+
+msgid "by you"
+msgstr ""
+
+msgid "committed"
+msgstr ""
+
+msgid "complex"
+msgstr ""
+
+msgid "delete"
+msgstr ""
+
+#, python-format
+msgid "deletes or renames %(num)s file"
+msgid_plural "deletes or renames %(num)s files"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "done"
+msgstr ""
+
+msgid "e.g. Due dates for todos"
+msgstr ""
+
+msgid "effort"
+msgstr ""
+
+msgid "high risk"
+msgstr ""
+
+msgid "in progress"
+msgstr ""
+
+msgid "in review"
+msgstr ""
+
+msgid "large effort"
+msgstr ""
+
+msgid "medium risk"
+msgstr ""
+
+msgid "modify"
+msgstr ""
+
+msgid "new"
+msgstr ""
+
+msgid "not changed"
+msgstr ""
+
+msgid "not read yet"
+msgstr ""
+
+msgid "now"
+msgstr ""
+
+msgid "open"
+msgstr ""
+
+msgid "order problem"
+msgstr ""
+
+msgid "pending"
+msgstr ""
+
+msgid "planned"
+msgstr ""
+
+msgid "read by the agent"
+msgstr ""
+
+msgid "recommended"
+msgstr ""
+
+msgid "rename"
+msgstr ""
+
+msgid "resolved"
+msgstr ""
+
+msgid "review carefully"
+msgstr ""
+
+msgid "seen by the agent"
+msgstr ""
+
+msgid "sends"
+msgstr ""
+
+msgid "sent"
+msgstr ""
+
+msgid "skipped"
+msgstr ""
+
+#, python-format
+msgid "spread over %(n)s directories"
+msgstr ""
+
+#, python-format
+msgid "step %(a)s → %(b)s"
+msgstr ""
+
+#, python-format
+msgid "step %(n)s"
+msgstr ""
+
+msgid "via trailer"
+msgstr ""
+
+msgid "waiting for you"
+msgstr ""
+
+msgid "you"
+msgstr ""
+
+msgid "you review it before the agent goes on"
+msgstr ""
+
+#, python-format
+msgid "“%(a)s” comes before “%(b)s”, which it needs."
+msgstr ""
+
+#, python-format
+msgid "“%(a)s” needs “%(b)s”, which is skipped."
+msgstr ""
+
+#~ msgid "Agent decides"
+#~ msgstr ""
+
+#~ msgid "Approve plan"
+#~ msgstr ""
+
+#~ msgid "Click a box to open its step. Red: order problem. Dashed: skipped."
+#~ msgstr ""
+
+#~ msgid "Click a line number to comment on that line."
+#~ msgstr ""
+
+#~ msgid "Comment sent. The agent sees it with its next `bbq-me feedback`."
+#~ msgstr ""
+
+#~ msgid "Create"
+#~ msgstr ""
+
+#~ msgid "Depends on"
+#~ msgstr ""
+
+#~ msgid "Drag to reorder"
+#~ msgstr ""
+
+#~ msgid "Drag ⠿ to reorder. Click a step to read more."
+#~ msgstr ""
+
+#~ msgid "Files"
+#~ msgstr ""
+
+#~ msgid "Fix the order problems first"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "No comments yet. Comment on the "
+#~ "ADR, a plan step, a commit or "
+#~ "a single diff line."
+#~ msgstr ""
+
+#~ msgid "No commits yet."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "No sessions yet. Claude starts one "
+#~ "with `bbq-me session start`, or "
+#~ "create one here."
+#~ msgstr ""
+
+#~ msgid "Own answer or note (optional)"
+#~ msgstr ""
+
+#~ msgid "Start the execution with this revision"
+#~ msgstr ""
+
+#~ msgid "Step %(a)s comes before step %(b)s, which it depends on."
+#~ msgstr ""
+
+#~ msgid "Step %(a)s depends on step %(b)s, which is skipped."
+#~ msgstr ""
+
+#~ msgid "The ADR file cannot be read right now."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "The agent is reviewing your answers. "
+#~ "More questions or the ADR will "
+#~ "follow."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "The order breaks dependencies — approval"
+#~ " is blocked until this is fixed:"
+#~ msgstr ""
+
+#~ msgid "They appear here as soon as the agent runs `bbq-me grill ask`."
+#~ msgstr ""
+
+#~ msgid "Toggle theme"
+#~ msgstr ""
+
+#~ msgid "What should the agent change or consider? (Markdown)"
+#~ msgstr ""
+
+#~ msgid "You are looking at an older revision."
+#~ msgstr ""
+
+#~ msgid "You decide"
+#~ msgstr ""
+
+#~ msgid "commits"
+#~ msgstr ""
+
+#~ msgid "files"
+#~ msgstr ""
+
+#~ msgid "high"
+#~ msgstr ""
+
+#~ msgid "low"
+#~ msgstr ""
+
+#~ msgid "medium"
+#~ msgstr ""
+
+#~ msgid "risk"
+#~ msgstr ""
+
+#~ msgid "steps"
+#~ msgstr ""
+
+#~ msgid "%(n)s of %(total)s answered"
+#~ msgstr ""
+
+#~ msgid "Accept all recommendations"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Answers sent. The agent is reading "
+#~ "them; more questions or the decision "
+#~ "record follow here."
+#~ msgstr ""
+
+#~ msgid "Round"
+#~ msgstr ""
+
+#~ msgid "Saved"
+#~ msgstr ""
+
+#~ msgid "Send answers to the agent"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "They appear here the moment the "
+#~ "agent asks them. Nothing to do "
+#~ "until then."
+#~ msgstr ""
+
+#~ msgid "Use it"
+#~ msgstr ""
+
+#~ msgid "Waiting for the first questions from the agent…"
+#~ msgstr ""
+
+#~ msgid "Waiting for your answers"
+#~ msgstr ""
+
+#~ msgid "Approved"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Everything is answered. The agent reads"
+#~ " your answers; follow-up questions or"
+#~ " the decision record appear here."
+#~ msgstr ""
+
+#~ msgid "Finished"
+#~ msgstr ""
+
+#~ msgid "Follow the execution"
+#~ msgstr ""
+
+#~ msgid "Go to the plan"
+#~ msgstr ""
+
+#~ msgid "Session id for the CLI"
+#~ msgstr ""
+
+#~ msgid "Switch light/dark theme"
+#~ msgstr ""
+
+#~ msgid "This revision is frozen; the agent executes it step by step."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "%(path)s cannot be read from the "
+#~ "repository right now. It may have "
+#~ "been moved or not committed yet; "
+#~ "the agent can register it again "
+#~ "with `agent-plan grill done --adr "
+#~ "<path>`."
+#~ msgstr ""
+
+#~ msgid "Grilling"
+#~ msgstr ""
+
+#~ msgid "Grilling done: %(num)s question answered, the decisions are recorded."
+#~ msgid_plural "Grilling done: %(num)s questions answered, the decisions are recorded."
+#~ msgstr[0] ""
+#~ msgstr[1] ""
+
+#~ msgid "Skip the grilling, start with the plan"
+#~ msgstr ""
+
+#~ msgid "The decision record appears here once the grilling is done."
+#~ msgstr ""
+
+#~ msgid "The plan follows once the grilling is done."
+#~ msgstr ""
+
+#~ msgid "This session skipped the grilling."
+#~ msgstr ""
+
+#~ msgid "%(done)s of %(total)s steps finished"
+#~ msgstr ""
+
+#~ msgid "N new · M modify · D delete · R rename, followed by the step number."
+#~ msgstr ""
+
+#~ msgid "Question %(n)s of %(total)s"
+#~ msgstr ""
+
+#~ msgid "Step %(n)s: %(change)s"
+#~ msgstr ""
+
+#~ msgid "Keys 1–%(n)s pick, ↵ sends"
+#~ msgstr ""
+
+#~ msgid "↵ alone takes the recommendation"
+#~ msgstr ""
+
+#~ msgid "Click a step to read it."
+#~ msgstr ""
+
+#~ msgid "Collapse all"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Drag a step by its handle, or "
+#~ "focus the handle and use ↑ ↓. "
+#~ "Click a step to read it."
+#~ msgstr ""
+
+#~ msgid "Expand all"
+#~ msgstr ""
+
+#~ msgid "Jump to a question"
+#~ msgstr ""
+
+#~ msgid "Open before this one: %(list)s"
+#~ msgstr ""
+
+#~ msgid "%(answered)s answered · %(open)s open"
+#~ msgstr ""
+
+#~ msgid "%(num)s question"
+#~ msgid_plural "%(num)s questions"
+#~ msgstr[0] ""
+#~ msgstr[1] ""
+
+#~ msgid "? all keys"
+#~ msgstr ""
+
+#~ msgid "Accept the recommendation for %(num)s open question"
+#~ msgid_plural "Accept the recommendations for %(num)s open questions"
+#~ msgstr[0] ""
+#~ msgstr[1] ""
+
+#~ msgid "All %(total)s questions answered"
+#~ msgstr ""
+
+#~ msgid "All comments"
+#~ msgstr ""
+
+#~ msgid "Approve revision %(n)s"
+#~ msgstr ""
+
+#~ msgid "Comment on the plan"
+#~ msgstr ""
+
+#~ msgid "Decision record"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Drag a step by its handle, or "
+#~ "focus the handle and use ↑ ↓. "
+#~ "J / K walk the steps, O "
+#~ "opens one."
+#~ msgstr ""
+
+#~ msgid "J / K walk the steps, O opens one."
+#~ msgstr ""
+
+#~ msgid "Keys 1–%(n)s pick, 0 lets the agent decide, ↵ sends"
+#~ msgstr ""
+
+#~ msgid "Now"
+#~ msgstr ""
+
+#~ msgid "Progress"
+#~ msgstr ""
+
+#~ msgid "Question %(n)s"
+#~ msgstr ""
+
+#~ msgid "Questions"
+#~ msgstr ""
+
+#~ msgid "This is the last open question."
+#~ msgstr ""
+
+#~ msgid "Up next"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Waiting for your review: reorder, skip"
+#~ " or comment on steps, then approve."
+#~ msgstr ""
+
+#~ msgid "Working on it; the first commit appears here."
+#~ msgstr ""
+
+#~ msgid "the plan"
+#~ msgstr ""
+
+#~ msgid "⌘↵ sends"
+#~ msgstr ""
+
+#~ msgid "Waiting for the agent to submit the plan…"
+#~ msgstr ""
+
+#~ msgid "Waiting for the first question from the agent…"
+#~ msgstr ""
+
+#~ msgid "You can reorder, skip and comment on its steps here, then approve it."
+#~ msgstr ""
+
+#~ msgid "%(done)s of %(total)s steps done"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "%(path)s cannot be read from the "
+#~ "repository right now. It may have "
+#~ "been moved or not committed yet; "
+#~ "the agent can register it again "
+#~ "with `bbq-me grill done --adr "
+#~ "<path>`."
+#~ msgstr ""
+
+#~ msgid "Your review of step %(n)s:"
+#~ msgstr ""
+

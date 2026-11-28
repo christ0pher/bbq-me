@@ -1,0 +1,10 @@
+{
+  "name": "bbq-me",
+  "version": "0.1.0",
+  "description": "Grill -> plan -> execute with the user through bbq-me's live web UI and its Markdown CLI.",
+  "author": {
+    "name": "Christopher Lege"
+  },
+  "homepage": "https://github.com/christ0pher/bbq-me",
+  "license": "MIT"
+}

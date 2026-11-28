@@ -1,0 +1,268 @@
+{% from "platform/macros.html" import when, icon, next_part, agent_at_work with context %}
+{% set sid = session_id %}
+{% set grill = view.grill %}
+{% set numbers = view.numbers %}
+{% set open_count = view.open | length %}
+{% set total = view.questions | length %}
+{% set recommendable = view.open | selectattr('recommended') | list %}
+{% set grilling = grill.phase == 'grill' %}
+{% set queue = view.queue | rejectattr('id', 'eq', focus.id if focus else '') | list %}
+{% set answered = view.answered %}
+{% set fresh = view.fresh %}
+
+{# "Let the agent decide" is the last choice, key 0 (a checkbox: it can go with a note). #}
+{% macro delegate_row(current, editable) -%}
+<label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-field border border-dashed border-base-300 px-3 py-2.5 text-lg text-base-content/85 transition-colors hover:border-primary/50 has-checked:border-solid has-checked:border-primary has-checked:bg-primary/8">
+  {% if editable %}<kbd class="kbd kbd-sm hidden sm:inline-flex" aria-hidden="true">0</kbd>{% endif %}
+  <input type="checkbox" name="delegated" value="true" class="checkbox checkbox-primary" {{ 'checked' if current and current.delegated }} {{ 'disabled' if not editable }}>
+  <span class="flex-1">{{ _('Let the agent decide') }}</span>
+</label>
+{%- endmacro %}
+
+{# A question that is not in focus: one quiet row; a click (or J / K, then ↵) brings it into focus. #}
+{% macro row(q, kind) -%}
+{% set a = view.sent(q) %}
+{% set here = focus and focus.id == q.id %}
+<li id="row-{{ q.id }}" class="arrive">
+  <button type="button" data-list-toggle
+          class="flex w-full items-start gap-3 rounded-field px-3 py-2.5 text-left transition-colors hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-primary {{ 'border border-base-300 bg-base-100' if kind == 'next' }} {{ 'bg-primary/8' if here }}"
+          hx-get="/ui/sessions/{{ sid }}/grill?focus={{ q.id }}&scroll=true" hx-target="#region-grill" hx-swap="innerMorph"
+          data-carry-into="grill-focus" data-carry-value="{{ q.id }}" {% if here %}aria-current="true"{% endif %}>
+    {% if a %}
+    <span class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success" aria-hidden="true">{{ icon('check', 'size-3.5') }}</span>
+    {% else %}
+    <span class="mt-0.5 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full border px-1 text-sm {{ 'border-primary font-semibold text-primary' if here else 'border-base-300 text-base-content/75' }}" aria-hidden="true">{{ numbers[q.id] }}</span>
+    {% endif %}
+    <span class="min-w-0 flex-1">
+      <span class="sr-only">{{ _('Question') }} {{ numbers[q.id] }}{{ (', ' ~ _('answered')) if a }}:</span>
+      {% set is_new = q.id in fresh and not here %}
+      {% if kind == 'next' or is_new %}
+      <span class="mb-0.5 flex flex-wrap items-center gap-x-2 text-sm">
+        {% if kind == 'next' %}<span class="font-medium text-base-content/80">{{ _('Next') }}</span>{% endif %}
+        {% if is_new %}<span class="flex items-center gap-1.5 font-medium text-base-content/85"><span class="attention-dot"></span>{{ _('new') }}</span>{% endif %}
+      </span>
+      {% endif %}
+      <span class="block text-pretty {{ 'line-clamp-3' if kind == 'next' else ('line-clamp-2' if here else 'line-clamp-2 text-base-content/80') }}">{{ q.title | inline }}</span>
+      {% if a %}
+      <span class="block truncate text-sm text-base-content/75">{{ answer_summary(q, a) }}</span>
+      {% elif kind == 'next' and q.choices %}
+      <span class="mt-0.5 block truncate text-sm text-base-content/70">{{ q.choices | join(' · ') }}</span>
+      {% endif %}
+    </span>
+    {% if a %}<span class="sr-only">{{ _('read by the agent') if a.read_at else _('sent') }}</span>{% endif %}
+  </button>
+</li>
+{%- endmacro %}
+
+{% macro answer_summary(q, a) -%}
+{% if a.delegated %}{{ _('The agent decides') }}{% elif a.choices %}{{ a.choices | join(', ') }}{% else %}{{ a.text }}{% endif %}
+{%- endmacro %}
+
+<div class="flex flex-col gap-5">
+  {% if grill.adr_path %}
+  {{ next_part('adr', ngettext('BBQing done: %(num)s question answered, the decisions are recorded.', 'BBQing done: %(num)s questions answered, the decisions are recorded.', total)) }}
+  {% elif not grilling %}
+  {{ next_part('plan', _('This session skipped the BBQing.')) }}
+  {% endif %}
+  {% if not view.questions %}
+  {% if grilling %}
+  {{ agent_at_work(_('The agent is preparing its first question…'), _('Questions appear here one at a time. Nothing to do until then.')) }}
+  {% endif %}
+  {% else %}
+  {# The question the user is on travels with every live refresh (page.html includes [data-carry]),
+     so new questions from the agent never pull the user away from it. #}
+  <input type="hidden" name="focus" id="grill-focus" value="{{ focus.id if focus else '' }}" data-carry>
+
+  {# --- the question in focus, always in the same place; beside it the list of all questions:
+       where the user is, what comes next, what is answered. New questions arrive right below
+       the current one; they never move the focus. ------------------------------------------ #}
+  <div class="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <div class="min-w-0">
+      {# Narrow screens: the list is below the question, so the next one is named here. #}
+      {% if grilling and focus and queue %}
+      <p class="mb-2 truncate text-sm text-base-content/75 lg:hidden">
+        <span class="font-medium text-base-content/85">{{ _('Next') }}:</span> {{ numbers[queue[0].id] }}. {{ queue[0].title | inline }}
+      </p>
+      {% endif %}
+      {% if focus %}
+      {% set q = focus %}
+      {% set n = numbers[q.id] %}
+      {% set sent = view.sent(q) %}
+      {% set draft = view.answers.get(q.id) %}
+      {% set editable = grilling %}
+      {% set batch = view.round_of(q) %}
+      <section id="q-{{ q.id }}" data-question aria-labelledby="q-title-{{ q.id }}" {% if scroll %}data-scroll-into-view{% endif %}
+               class="arrive scroll-mt-16 rounded-box border bg-base-100 {{ 'border-primary/60 shadow-md' if editable else 'border-base-300' }}">
+        <header class="flex items-start gap-4 px-4 pt-4 sm:px-5">
+          {% if sent %}
+          <span class="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-success/15 text-success" aria-hidden="true">{{ icon('check', 'size-4') }}</span>
+          {% else %}
+          <span class="mt-0.5 inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full border border-primary px-1 text-sm font-semibold text-primary" aria-hidden="true">{{ n }}</span>
+          {% endif %}
+          <div class="min-w-0 flex-1">
+            {% if q.follows and q.follows in numbers %}
+            <p class="mb-0.5 text-sm text-base-content/70">{{ _('Follow-up to question %(n)s', n=numbers[q.follows]) }}</p>
+            {% endif %}
+            <h2 id="q-title-{{ q.id }}" class="text-xl font-semibold leading-snug text-pretty">
+              <span class="sr-only">{{ _('Question') }} {{ n }}{{ (', ' ~ _('answered')) if sent }}:</span>{{ q.title | inline }}
+            </h2>
+          </div>
+        </header>
+
+        <div class="flex flex-col gap-5 px-4 pt-4 pb-5 sm:pr-5 sm:pl-16">
+      {% if q.position == 1 and batch and batch.intro %}
+      <div class="prose max-w-prose rounded-field bg-base-200 px-4 py-3 text-base-content/85">{{ batch.intro | markdown }}</div>
+      {% endif %}
+      {% if q.body %}<div class="prose max-w-prose">{{ q.body | markdown }}</div>{% endif %}
+      {% if q.context or q.sources %}
+      {# Background on demand; data-keep-open: a live refresh never folds it away while being read. #}
+      <details class="group/context max-w-prose rounded-field border border-base-300" data-keep-open>
+        <summary class="flex cursor-pointer list-none items-center gap-2 rounded-field px-4 py-2.5 text-base-content/85 hover:bg-base-200">
+          {{ icon('info', 'size-4 text-base-content/60') }}
+          <span class="font-medium">{{ _('Background & sources') if q.sources and q.context else (_('Background') if q.context else _('Sources')) }}</span>
+          {% set n_sources = source_count(q.sources) %}
+          {% if n_sources %}<span class="text-sm text-base-content/70">· {{ ngettext('%(num)s source', '%(num)s sources', n_sources) }}</span>{% endif %}
+          <span class="ml-auto transition-transform group-open/context:rotate-180">{{ icon('down') }}</span>
+        </summary>
+        <div class="flex flex-col gap-4 border-t border-base-300 px-4 py-4">
+          {% if q.context %}<div class="prose max-w-none">{{ q.context | markdown }}</div>{% endif %}
+          {% if q.sources %}
+          <div>
+            <h4 class="mb-1 text-sm font-semibold text-base-content/80">{{ _('Sources') }}</h4>
+            <div class="prose max-w-none prose-a:break-words">{{ q.sources | markdown }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </details>
+      {% endif %}
+
+      <form class="flex flex-col gap-4" id="question-{{ q.id }}" data-autosave data-choice-keys
+            {% if editable %}hx-post="/ui/sessions/{{ sid }}/grill/questions/{{ q.id }}" hx-trigger="change, input delay:600ms" hx-swap="none"{% endif %}>
+        {% set current = sent or draft %}
+        {% if q.kind != 'text' %}
+        <div class="flex flex-col gap-1.5" role="{{ 'group' if q.kind == 'multi' else 'radiogroup' }}" aria-label="{{ q.title }}">
+          {% for c in q.choices %}
+          <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-field border border-base-300 px-3 py-2.5 text-lg transition-colors hover:border-primary/50 has-checked:border-primary has-checked:bg-primary/8">
+            {% if editable %}<kbd class="kbd kbd-sm hidden sm:inline-flex" aria-hidden="true">{{ loop.index }}</kbd>{% endif %}
+            <input type="{{ 'checkbox' if q.kind == 'multi' else 'radio' }}" name="choice" value="{{ c }}"
+                   class="{{ 'checkbox checkbox-primary' if q.kind == 'multi' else 'radio radio-primary' }}"
+                   {{ 'checked' if current and c in current.choices }} {{ 'disabled' if not editable }}>
+            <span class="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+              <span>{{ c | inline }}</span>
+              {% if c in q.recommended %}<span class="badge badge-soft badge-success gap-1">{{ icon('check', 'size-3.5') }}{{ _('recommended') }}</span>{% endif %}
+            </span>
+          </label>
+          {% endfor %}
+          {% if editable or (current and current.delegated) %}{{ delegate_row(current, editable) }}{% endif %}
+          {% if q.kind == 'multi' and editable %}<p class="text-sm text-base-content/75">{{ _('Pick as many as apply.') }}</p>{% endif %}
+        </div>
+        {% elif q.recommended %}
+        <p class="flex flex-wrap items-baseline gap-2 rounded-field bg-success/10 px-4 py-3">
+          <span class="font-medium">{{ _('Recommended:') }}</span> <span>{{ q.recommended[0] | inline }}</span>
+        </p>
+        {% endif %}
+
+        {% if q.why %}
+        <p class="flex max-w-prose items-start gap-2 text-base-content/80">{{ icon('info', 'size-5 mt-0.5 text-base-content/55') }}<span>{{ q.why | inline }}</span></p>
+        {% endif %}
+
+        {% if q.kind == 'text' %}
+        <textarea name="text" rows="4" class="textarea textarea-lg w-full text-base leading-relaxed" aria-label="{{ _('Your answer') }}"
+                  placeholder="{{ _('Your answer') }}" {{ 'disabled' if not editable }}>{{ current.text if current else '' }}</textarea>
+        {% elif editable %}
+        <details class="group/note" data-keep-open {{ 'open' if current and current.text }}>
+          <summary class="w-fit cursor-pointer list-none text-primary hover:underline">
+            <span class="group-open/note:hidden">+ {{ _('Add a note') }}</span><span class="hidden group-open/note:inline">{{ _('Note for the agent') }}</span>
+          </summary>
+          <textarea name="text" rows="2" class="textarea w-full mt-2 text-base leading-relaxed" aria-label="{{ _('Note for the agent') }}"
+                    placeholder="{{ _('Your own answer, or anything the agent should know (optional)') }}" {{ 'disabled' if not editable }}>{{ current.text if current else '' }}</textarea>
+        </details>
+        {% elif current and current.text %}
+        <div class="max-w-prose">
+          <p class="text-sm font-medium text-base-content/75">{{ _('Note for the agent') }}</p>
+          <p class="mt-0.5 whitespace-pre-line">{{ current.text }}</p>
+        </div>
+        {% endif %}
+
+        {% if q.kind == 'text' and (editable or (current and current.delegated)) %}{{ delegate_row(current, editable) }}{% endif %}
+        {% if editable %}
+
+        <div class="js-errors empty:hidden" id="grill-error-{{ q.id }}"></div>
+        <div class="flex flex-wrap items-center gap-3 border-t border-base-300 pt-4">
+          {# Sending moves on: the carried focus becomes "after this question", so a live refresh
+             racing the response agrees on which question opens next. #}
+          <button class="btn btn-primary" data-send data-carry-into="grill-focus" data-carry-value="after:{{ q.id }}"
+                  hx-post="/ui/sessions/{{ sid }}/grill/questions/{{ q.id }}/send" hx-target="#region-grill" hx-swap="innerMorph"
+                  hx-status:409="target:#grill-error-{{ q.id }} swap:innerHTML">
+            {{ _('Update answer') if sent else _('Send answer') }} <kbd class="kbd kbd-sm hidden sm:inline-flex bg-primary-content/15 text-primary-content border-primary-content/20">{{ '⌘↵' if q.kind == 'text' else '↵' }}</kbd>
+          </button>
+          {% if q.recommended and not sent %}
+          <button class="btn btn-ghost" data-send-recommended data-carry-into="grill-focus" data-carry-value="after:{{ q.id }}"
+                  hx-post="/ui/sessions/{{ sid }}/grill/questions/{{ q.id }}/send" hx-vals='{"recommended": "true"}'
+                  hx-target="#region-grill" hx-swap="innerMorph">
+            {{ _('Send the recommendation') }}
+          </button>
+          {% endif %}
+          <span class="js-saved-tick hidden items-center gap-1 text-sm text-base-content/70 sm:flex" aria-hidden="true">{{ icon('check', 'size-4') }}{{ _('Draft saved') }}</span>
+          {% if sent %}
+          <span class="ml-auto text-sm text-base-content/70">{{ _('Sent') }} {{ when(sent.sent_at) }}{% if sent.read_at %} · {{ _('read by the agent') }}{% endif %}</span>
+          {% else %}
+          <button type="button" class="btn btn-ghost btn-sm btn-square ml-auto hidden md:inline-flex" data-show-modal="shortcuts"
+                  aria-label="{{ _('Keyboard shortcuts') }}" title="{{ _('Keyboard shortcuts') }}"><kbd class="kbd kbd-sm">?</kbd></button>
+          {% endif %}
+        </div>
+        {% endif %}
+      </form>
+        </div>
+      </section>
+      {% elif grilling %}
+      <div class="arrive flex items-center gap-3 rounded-box bg-base-200 px-5 py-4" role="status">
+        <span class="loading loading-dots loading-sm text-primary"></span>
+        <p>
+          {{ _('Everything is answered. The agent reads your answers; follow-up questions appear here, the decision record under Decisions.') }}
+        </p>
+      </div>
+      {% endif %}
+    </div>
+
+    {# The one list of questions. J / K walk its rows; the row after the current one is what
+       opens after "Send". #}
+    <aside data-list-keys class="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--bar-h)+1rem)] lg:max-h-[calc(100dvh-var(--bar-h)-2rem)] lg:overflow-y-auto lg:pr-1">
+      {% if grilling %}
+      {% set current_open = focus and not view.sent(focus) %}
+      <section aria-labelledby="open-title">
+        <h3 id="open-title" class="flex items-baseline justify-between text-sm font-semibold text-base-content/80">
+          {{ _('Open') }}
+          <span class="font-normal text-base-content/70">{{ open_count }}</span>
+        </h3>
+        {% if open_count %}
+        <ol class="mt-2 flex flex-col gap-1">
+          {% if current_open %}{{ row(focus, 'current') }}{% endif %}
+          {% for q in queue %}{{ row(q, 'next' if loop.first else 'open') }}{% endfor %}
+        </ol>
+        {% if recommendable | length > 1 %}
+        <button class="btn btn-sm btn-ghost mt-2 w-full justify-start gap-2 px-3" hx-post="/ui/sessions/{{ sid }}/grill/accept" hx-target="#region-grill" hx-swap="innerMorph">
+          {{ icon('check', 'size-4') }} {{ ngettext('Accept %(num)s recommendation', 'Accept %(num)s recommendations', recommendable | length) }}
+        </button>
+        {% endif %}
+        {% else %}
+        <p class="mt-2 text-sm text-base-content/75">{{ _('Nothing open.') }}</p>
+        {% endif %}
+      </section>
+      {% endif %}
+      {% if answered %}
+      <section aria-labelledby="answered-title">
+        <h3 id="answered-title" class="flex items-baseline justify-between text-sm font-semibold text-base-content/80">
+          {{ _('Answered') }}
+          <span class="font-normal text-base-content/70">{{ answered | length }}</span>
+        </h3>
+        <ol class="mt-2 flex flex-col gap-1">
+          {% for q in answered %}{{ row(q, 'answered') }}{% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+  {% endif %}
+
+</div>

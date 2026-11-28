@@ -1,0 +1,8 @@
+{% from "platform/macros.html" import icon with context %}
+<div class="arrive flex items-center gap-3 py-2" role="status">
+  {{ icon('check', 'size-5 text-success') }}
+  <div>
+    <p class="font-medium">{{ _('Comment sent') }}</p>
+    <p class="text-sm text-base-content/75">{{ _('The agent sees it the next time it checks for feedback.') }}</p>
+  </div>
+</div>

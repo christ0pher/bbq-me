@@ -1,0 +1,41 @@
+{% from "platform/macros.html" import waiting_badge, waiting_label, repo, icon with context %}
+{% set done = session.phase == 'done' %}
+{% set waiting = session.waiting_for if not done else None %}
+{% set slug = {'grill': 'grill', 'plan': 'plan', 'execute': 'execution', 'done': 'execution'} %}
+{% set reached = phases.index(session.phase) %}
+{# app.js: data-document-title becomes the browser title; data-attention / -done / -current mark the tabs. #}
+<div class="order-1 flex h-11 min-w-0 flex-1 items-center gap-1.5 md:flex-none"
+     data-document-title="{{ ('✓ ' if done) ~ (('● ' ~ waiting_label(waiting, session.waiting_by) ~ ' · ') if waiting) }}{{ session.title }} · bbq-me"
+     data-attention="{{ {'answers': 'grill', 'adr': 'adr', 'approval': 'plan', 'resume': 'execution', 'review': 'execution'}.get(waiting, '') }}"
+     data-done="{% if reached > 0 %}grill adr {% elif waiting == 'adr' %}grill {% endif %}{% if reached > 1 %}plan {% endif %}{{ 'execution' if done }}"
+     data-current="{{ ('adr' if waiting == 'adr' else slug[session.phase]) if not done else '' }}"
+     data-counts="feedback:{{ session.open_comments }}" data-count-text="{{ _('open') }}"
+     data-waiting-text="{{ _('waiting for you') }}" data-done-text="{{ _('done') }}">
+  <span class="text-base-content/35" aria-hidden="true">/</span>
+  <details class="dropdown min-w-0" data-menu data-keep-open>
+    <summary class="btn btn-ghost btn-sm min-w-0 max-w-[14rem] flex-nowrap justify-start gap-1 px-1.5 font-medium lg:max-w-[20rem]"
+             title="{{ session.title }}">
+      <span class="truncate">{{ session.title }}</span>{{ icon('down', 'size-3.5 opacity-60') }}
+    </summary>
+    <div class="dropdown-content z-40 mt-1 flex w-80 flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-3 text-sm shadow-md">
+      <p class="font-semibold text-pretty">{{ session.title }}</p>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-base-content/80">
+        <dt>{{ _('Repository') }}</dt><dd class="truncate font-mono" title="{{ session.repo_path }}">{{ repo(session.repo_path) }}</dd>
+        {% if session.branch %}<dt>{{ _('Branch') }}</dt><dd class="truncate font-mono">{{ session.branch }}</dd>{% endif %}
+        <dt>{{ _('Session id') }}</dt><dd class="font-mono select-all">{{ session.id }}</dd>
+      </dl>
+      <a href="/ui/sessions" class="link link-hover mt-1 flex items-center gap-1">{{ icon('back', 'size-3.5') }}{{ _('All sessions') }}</a>
+    </div>
+  </details>
+</div>
+<div class="order-3 flex h-11 shrink-0 items-center" aria-live="polite">
+  {% if done %}
+  <span class="done-badge badge badge-success badge-soft gap-1 font-medium">{{ icon('done', 'size-4') }}{{ _('Done') }}</span>
+  {% elif waiting %}
+  {{ waiting_badge(waiting, session.waiting_by) }}
+  {% else %}
+  <span class="flex items-center gap-1.5 text-sm text-base-content/70" title="{{ _('The agent is working') }}">
+    <span class="loading loading-dots loading-xs"></span><span class="hidden xl:inline">{{ _('Agent working') }}</span>
+  </span>
+  {% endif %}
+</div>

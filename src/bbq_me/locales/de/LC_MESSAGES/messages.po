@@ -1,0 +1,970 @@
+# German translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-26 21:08+0100\n"
+"PO-Revision-Date: 2026-11-10 01:27+0100\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: de\n"
+"Language-Team: de <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#, python-format
+msgid "%(done)s of %(all)s files"
+msgstr "%(done)s von %(all)s Dateien"
+
+#, python-format
+msgid "%(done)s of %(all)s planned files changed"
+msgstr "%(done)s von %(all)s geplanten Dateien geändert"
+
+#, python-format
+msgid "%(done)s of %(all)s steps done"
+msgstr "%(done)s von %(all)s Schritten erledigt"
+
+#, python-format
+msgid "%(n)s later steps build on it"
+msgstr "%(n)s spätere Schritte bauen darauf auf"
+
+#, python-format
+msgid "%(num)s changed line"
+msgid_plural "%(num)s changed lines"
+msgstr[0] "%(num)s geänderte Zeile"
+msgstr[1] "%(num)s geänderte Zeilen"
+
+#, python-format
+msgid "%(num)s commit"
+msgid_plural "%(num)s commits"
+msgstr[0] "%(num)s Commit"
+msgstr[1] "%(num)s Commits"
+
+#, python-format
+msgid "%(num)s file"
+msgid_plural "%(num)s files"
+msgstr[0] "%(num)s Datei"
+msgstr[1] "%(num)s Dateien"
+
+#, python-format
+msgid "%(num)s other repository"
+msgid_plural "%(num)s other repositories"
+msgstr[0] "%(num)s anderes Repository"
+msgstr[1] "%(num)s andere Repositories"
+
+#, python-format
+msgid "%(num)s skipped"
+msgid_plural "%(num)s skipped"
+msgstr[0] "%(num)s übersprungen"
+msgstr[1] "%(num)s übersprungen"
+
+#, python-format
+msgid "%(num)s source"
+msgid_plural "%(num)s sources"
+msgstr[0] "%(num)s Quelle"
+msgstr[1] "%(num)s Quellen"
+
+#, python-format
+msgid "%(num)s step"
+msgid_plural "%(num)s steps"
+msgstr[0] "%(num)s Schritt"
+msgstr[1] "%(num)s Schritte"
+
+#, python-format
+msgid "%(num)s step done"
+msgid_plural "%(num)s steps done"
+msgstr[0] "%(num)s Schritt erledigt"
+msgstr[1] "%(num)s Schritte erledigt"
+
+#, python-format
+msgid "%(num)s step needs a careful review:"
+msgid_plural "%(num)s steps need a careful review:"
+msgstr[0] "%(num)s Schritt braucht eine sorgfältige Prüfung:"
+msgstr[1] "%(num)s Schritte brauchen eine sorgfältige Prüfung:"
+
+#, python-format
+msgid "%(num)s step will be executed"
+msgid_plural "%(num)s steps will be executed"
+msgstr[0] "%(num)s Schritt wird ausgeführt"
+msgstr[1] "%(num)s Schritte werden ausgeführt"
+
+#, python-format
+msgid ""
+"%(path)s cannot be read from the repository right now. It may have been "
+"moved or not committed yet; the agent can point to it with `bbq-me grill "
+"revise --adr <path>`."
+msgstr ""
+"%(path)s lässt sich gerade nicht aus dem Repository lesen. Vielleicht "
+"wurde die Datei verschoben oder noch nicht committet; der Agent kann mit "
+"`bbq-me grill revise --adr <pfad>` auf sie zeigen."
+
+msgid "A lot to review at once"
+msgstr "Viel auf einmal zu prüfen"
+
+msgid "About the earlier text:"
+msgstr "Zum früheren Text:"
+
+#, python-format
+msgid "Accept %(num)s recommendation"
+msgid_plural "Accept %(num)s recommendations"
+msgstr[0] "%(num)s Empfehlung übernehmen"
+msgstr[1] "%(num)s Empfehlungen übernehmen"
+
+msgid "Add a note"
+msgstr "Notiz hinzufügen"
+
+msgid "After a copper box the agent pauses for your review."
+msgstr "Nach einem kupferfarbenen Kasten pausiert der Agent für deine Prüfung."
+
+msgid "Agent"
+msgstr "Agent"
+
+msgid "Agent working"
+msgstr "Agent arbeitet"
+
+msgid "All done"
+msgstr "Alles erledigt"
+
+msgid "All sessions"
+msgstr "Alle Sitzungen"
+
+msgid "Answered"
+msgstr "Beantwortet"
+
+msgid "Approve"
+msgstr "Freigeben"
+
+msgid "Approve and freeze"
+msgstr "Freigeben und einfrieren"
+
+#, python-format
+msgid "Approve revision %(n)s?"
+msgstr "Revision %(n)s freigeben?"
+
+msgid "Approve, plan next"
+msgstr "Freigeben, weiter zum Plan"
+
+msgid ""
+"Arrows point from a step to the steps that need it. Click a box to open "
+"its step; red marks an order problem, dashed a skipped step."
+msgstr ""
+"Pfeile zeigen von einem Schritt zu den Schritten, die ihn brauchen. Ein "
+"Klick auf einen Kasten öffnet den Schritt; rot markiert ein "
+"Reihenfolgeproblem, gestrichelt einen übersprungenen Schritt."
+
+msgid "Ask Claude to plan a change with bbq-me; it starts a session with:"
+msgstr ""
+"Bitte Claude, eine Änderung mit bbq-me zu planen; es startet eine Sitzung"
+" mit:"
+
+msgid "Ask the agent to split it, or pause for a review after it."
+msgstr "Bitte den Agenten, ihn aufzuteilen, oder pausiere danach für eine Prüfung."
+
+msgid "BBQing"
+msgstr "BBQing"
+
+#, python-format
+msgid "BBQing done: %(num)s question answered, the decisions are recorded."
+msgid_plural "BBQing done: %(num)s questions answered, the decisions are recorded."
+msgstr[0] ""
+"BBQing abgeschlossen: %(num)s Frage beantwortet, die Entscheidungen sind "
+"festgehalten."
+msgstr[1] ""
+"BBQing abgeschlossen: %(num)s Fragen beantwortet, die Entscheidungen sind"
+" festgehalten."
+
+msgid "Background"
+msgstr "Hintergrund"
+
+msgid "Background & sources"
+msgstr "Hintergrund & Quellen"
+
+msgid "Between the parts, in the top bar"
+msgstr "Zwischen den Teilen, in der oberen Leiste"
+
+#, python-format
+msgid "Blocked at step %(n)s:"
+msgstr "Blockiert bei Schritt %(n)s:"
+
+msgid "Blocked at this step."
+msgstr "Blockiert bei diesem Schritt."
+
+msgid "Branch"
+msgstr "Branch"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Changed in the last rewrite"
+msgstr "Bei der letzten Überarbeitung geändert"
+
+msgid "Changed, but not in the plan:"
+msgstr "Geändert, aber nicht im Plan:"
+
+msgid "Click or focus a line number and press Enter to comment on that line."
+msgstr ""
+"Klicke auf eine Zeilennummer (oder fokussiere sie und drücke Enter), um "
+"die Zeile zu kommentieren."
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Close a menu or dialog"
+msgstr "Menü oder Dialog schließen"
+
+msgid "Collapse"
+msgstr "Einklappen"
+
+msgid "Comment"
+msgstr "Kommentieren"
+
+msgid "Comment for the agent"
+msgstr "Kommentar für den Agenten"
+
+#, python-format
+msgid ""
+"Comment on any line: point at it and click the bubble, or walk the lines "
+"with %(keys)s and press %(enter)s. The agent then rewrites the record."
+msgstr ""
+"Kommentiere jede Zeile: zeig auf sie und klick die Sprechblase, oder geh "
+"mit %(keys)s durch die Zeilen und drück %(enter)s. Der Agent überarbeitet"
+" dann den Entscheidungsbericht."
+
+#, python-format
+msgid "Comment on line %(n)s"
+msgstr "Zeile %(n)s kommentieren"
+
+#, python-format
+msgid "Comment on step %(n)s"
+msgstr "Schritt %(n)s kommentieren"
+
+msgid ""
+"Comment on the decision record, a plan step, a commit or a single diff "
+"line. The agent reads every comment and replies here."
+msgstr ""
+"Kommentiere die Entscheidung, einen Planschritt, einen Commit oder eine "
+"einzelne Diff-Zeile. Der Agent liest jeden Kommentar und antwortet hier."
+
+msgid "Comment on the line"
+msgstr "Die Zeile kommentieren"
+
+msgid "Comment on the line, on a line number"
+msgstr "Die Zeile kommentieren, auf einer Zeilennummer"
+
+msgid "Comment on the whole record"
+msgstr "Den ganzen Bericht kommentieren"
+
+msgid "Comment on this commit"
+msgstr "Diesen Commit kommentieren"
+
+msgid "Comment on this line"
+msgstr "Diese Zeile kommentieren"
+
+msgid "Comment on this step"
+msgstr "Diesen Schritt kommentieren"
+
+msgid "Comment sent"
+msgstr "Kommentar gesendet"
+
+msgid "Comments"
+msgstr "Kommentare"
+
+msgid "Complex step"
+msgstr "Komplexer Schritt"
+
+msgid "Consider asking the agent to split it into smaller plans."
+msgstr "Bitte den Agenten am besten, ihn in kleinere Pläne aufzuteilen."
+
+msgid "Contents"
+msgstr "Inhalt"
+
+msgid "Create session"
+msgstr "Sitzung anlegen"
+
+msgid "Decisions"
+msgstr "Entscheidungen"
+
+msgid "Dependencies"
+msgstr "Abhängigkeiten"
+
+msgid "Dependency graph of the steps"
+msgstr "Abhängigkeitsgraph der Schritte"
+
+msgid "Display settings"
+msgstr "Anzeige"
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Draft saved"
+msgstr "Entwurf gespeichert"
+
+msgid "Drag, or use ↑ ↓"
+msgstr "Ziehen oder ↑ ↓ nutzen"
+
+msgid "Earlier"
+msgstr "Früher"
+
+msgid "Effort"
+msgstr "Aufwand"
+
+msgid ""
+"Every question is answered. The record appears here; follow-up questions,"
+" if any, arrive under BBQing."
+msgstr ""
+"Alle Fragen sind beantwortet. Das Protokoll erscheint hier; Rückfragen "
+"kommen, falls nötig, unter BBQing an."
+
+msgid "Every step is done. Waiting for the agent to close the session."
+msgstr "Alle Schritte sind erledigt. Der Agent schließt die Sitzung ab."
+
+msgid ""
+"Everything is answered. The agent reads your answers; follow-up questions"
+" appear here, the decision record under Decisions."
+msgstr ""
+"Alles beantwortet. Der Agent liest deine Antworten; Rückfragen erscheinen"
+" hier, das Entscheidungsprotokoll unter Entscheidungen."
+
+msgid "Everywhere"
+msgstr "Überall"
+
+msgid "Execution"
+msgstr "Umsetzung"
+
+msgid "Expected impact on the codebase"
+msgstr "Erwartete Auswirkungen auf den Code"
+
+msgid "Files"
+msgstr "Dateien"
+
+msgid "Fix the order"
+msgstr "Reihenfolge reparieren"
+
+#, python-format
+msgid "Follow-up to question %(n)s"
+msgstr "Folgefrage zu Frage %(n)s"
+
+msgid "Graph"
+msgstr "Graph"
+
+msgid "Impact"
+msgstr "Auswirkungen"
+
+msgid "In review"
+msgstr "In Prüfung"
+
+msgid "Include again"
+msgstr "Wieder aufnehmen"
+
+msgid ""
+"It appears here as soon as it is ready. You can then reorder, skip and "
+"comment on its steps, and approve it."
+msgstr ""
+"Er erscheint hier, sobald er fertig ist. Dann kannst du seine Schritte "
+"umsortieren, überspringen und kommentieren und ihn freigeben."
+
+#, python-format
+msgid "It pauses for your review after step %(steps)s."
+msgid_plural "It pauses for your review after steps %(steps)s."
+msgstr[0] "Nach Schritt %(steps)s pausiert er für deine Prüfung."
+msgstr[1] "Nach den Schritten %(steps)s pausiert er jeweils für deine Prüfung."
+
+msgid "Keyboard"
+msgstr "Tastatur"
+
+msgid "Keyboard shortcuts"
+msgstr "Tastenkürzel"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Larger text"
+msgstr "Größere Schrift"
+
+msgid "Larger view"
+msgstr "Größere Ansicht"
+
+msgid "Later"
+msgstr "Später"
+
+msgid "Let the agent decide"
+msgstr "Der Agent soll entscheiden"
+
+msgid "Light / dark"
+msgstr "Hell / dunkel"
+
+msgid "Linked by the Plan-Step trailer in the commit message"
+msgstr "Über den Plan-Step-Trailer in der Commit-Nachricht verknüpft"
+
+#, python-format
+msgid "Move step %(n)s: %(title)s"
+msgstr "Schritt %(n)s verschieben: %(title)s"
+
+msgid "Move the step, on its handle"
+msgstr "Den Schritt verschieben, auf seinem Griff"
+
+msgid "Needed by"
+msgstr "Benötigt von"
+
+msgid "Needs"
+msgstr "Braucht"
+
+msgid "New session"
+msgstr "Neue Sitzung"
+
+msgid "Next"
+msgstr "Als Nächstes"
+
+msgid "Next / previous line of the record"
+msgstr "Nächste / vorige Zeile des Berichts"
+
+msgid "Next / previous step"
+msgstr "Nächster / vorheriger Schritt"
+
+#, python-format
+msgid "Next: %(part)s"
+msgstr "Weiter: %(part)s"
+
+msgid "No comments yet"
+msgstr "Noch keine Kommentare"
+
+msgid "No commits are linked to this step."
+msgstr "Mit diesem Schritt sind keine Commits verknüpft."
+
+msgid "No commits yet."
+msgstr "Noch keine Commits."
+
+msgid "No sessions yet"
+msgstr "Noch keine Sitzungen"
+
+msgid "Normal text"
+msgstr "Normale Schrift"
+
+msgid "Not done"
+msgstr "Nicht erledigt"
+
+msgid "Not yet"
+msgstr "Noch nicht"
+
+msgid "Note for the agent"
+msgstr "Notiz für den Agenten"
+
+msgid "Nothing open."
+msgstr "Nichts offen."
+
+msgid "On"
+msgstr "Zu"
+
+msgid "Open"
+msgstr "Offen"
+
+msgid "Open comments"
+msgstr "Offene Kommentare"
+
+msgid "Open or close the step"
+msgstr "Schritt auf- oder zuklappen"
+
+msgid "Or create one yourself with the form."
+msgstr "Oder lege selbst eine mit dem Formular an."
+
+msgid "Other bbq-me servers on this machine"
+msgstr "Weitere bbq-me-Server auf diesem Rechner"
+
+msgid "Pause"
+msgstr "Pausieren"
+
+msgid "Pause for a review after each"
+msgstr "Nach jedem für eine Prüfung pausieren"
+
+msgid "Pause for a review after it"
+msgstr "Danach für eine Prüfung pausieren"
+
+#, python-format
+msgid "Pause for a review after step %(n)s"
+msgstr "Nach Schritt %(n)s für eine Prüfung pausieren"
+
+msgid "Pause for a review after the step, or not"
+msgstr "Nach dem Schritt für eine Prüfung pausieren, oder nicht"
+
+msgid "Paused"
+msgstr "Pausiert"
+
+#, python-format
+msgid "Paused by %(name)s"
+msgstr "Pausiert von %(name)s"
+
+msgid "Paused by you"
+msgstr "Von dir pausiert"
+
+msgid "Pick a choice"
+msgstr "Eine Antwort wählen"
+
+msgid "Pick as many as apply."
+msgstr "Wähle alle, die passen."
+
+msgid "Plan"
+msgstr "Plan"
+
+msgid "Previous / next part"
+msgstr "Vorheriger / nächster Teil"
+
+msgid "Progress of the execution"
+msgstr "Fortschritt der Umsetzung"
+
+msgid "Question"
+msgstr "Frage"
+
+msgid "Questions appear here one at a time. Nothing to do until then."
+msgstr "Die Fragen erscheinen hier einzeln. Bis dahin ist nichts zu tun."
+
+msgid "Recommended:"
+msgstr "Empfehlung:"
+
+msgid "Remove the review pause"
+msgstr "Prüfpause entfernen"
+
+msgid "Reopen"
+msgstr "Wieder öffnen"
+
+msgid "Reopen: the agent sees it as open again"
+msgstr "Wieder öffnen: der Agent sieht ihn wieder als offen"
+
+msgid "Reorder: drag a step by its handle, or use ↑ ↓ on the handle."
+msgstr ""
+"Umsortieren: Ziehe einen Schritt an seinem Griff oder nutze ↑ ↓ auf dem "
+"Griff."
+
+msgid "Repository"
+msgstr "Repository"
+
+msgid "Repository path"
+msgstr "Repository-Pfad"
+
+msgid "Resolve"
+msgstr "Erledigt"
+
+msgid "Resolve: mark it as handled; the agent stops listing it"
+msgstr "Erledigt: als bearbeitet markieren; der Agent listet ihn nicht mehr"
+
+msgid "Resume"
+msgstr "Fortsetzen"
+
+msgid "Review carefully"
+msgstr "Sorgfältig prüfen"
+
+msgid "Review this plan carefully"
+msgstr "Diesen Plan sorgfältig prüfen"
+
+msgid "Reviewed, go on"
+msgstr "Geprüft, weiter"
+
+msgid "Revision"
+msgstr "Revision"
+
+#, python-format
+msgid "Revision %(n)s approved; the plan is frozen."
+msgstr "Revision %(n)s freigegeben; der Plan ist eingefroren."
+
+msgid "Rewritten by the agent"
+msgstr "Vom Agenten überarbeitet"
+
+msgid "Send answer"
+msgstr "Antwort senden"
+
+msgid "Send from a text field"
+msgstr "Aus einem Textfeld senden"
+
+msgid "Send the answer; on an untouched question: the recommendation"
+msgstr "Antwort senden; bei einer unberührten Frage: die Empfehlung"
+
+msgid "Send the recommendation"
+msgstr "Empfehlung senden"
+
+msgid "Send to the agent"
+msgstr "An den Agenten senden"
+
+msgid "Sent"
+msgstr "Gesendet"
+
+msgid "Session id"
+msgstr "Sitzungs-ID"
+
+msgid "Session parts"
+msgstr "Teile der Sitzung"
+
+msgid "Sessions"
+msgstr "Sitzungen"
+
+msgid "Show or hide the comments on this line"
+msgstr "Kommentare zu dieser Zeile zeigen oder ausblenden"
+
+msgid "Show revision"
+msgstr "Revision anzeigen"
+
+msgid "Show the latest"
+msgstr "Neueste anzeigen"
+
+msgid "Show the plan as"
+msgstr "Plan anzeigen als"
+
+msgid "Show these changes in a larger view"
+msgstr "Diese Änderungen in einer größeren Ansicht zeigen"
+
+msgid "Skip the BBQing, start with the plan"
+msgstr "BBQing überspringen, mit dem Plan beginnen"
+
+msgid "Skip this step"
+msgstr "Schritt überspringen"
+
+msgid "Skipped"
+msgstr "Übersprungen"
+
+msgid "Smaller text"
+msgstr "Kleinere Schrift"
+
+msgid "Sources"
+msgstr "Quellen"
+
+#, python-format
+msgid "Step %(n)s"
+msgstr "Schritt %(n)s"
+
+msgid "Steps"
+msgstr "Schritte"
+
+msgid "Stop the agent before its next step, to comment in peace"
+msgstr ""
+"Hält den Agenten vor seinem nächsten Schritt an, damit du in Ruhe "
+"kommentieren kannst"
+
+msgid "Text size"
+msgstr "Schriftgröße"
+
+msgid "The agent decides"
+msgstr "Der Agent entscheidet"
+
+msgid "The agent is preparing its first question…"
+msgstr "Der Agent bereitet seine erste Frage vor …"
+
+msgid "The agent is working"
+msgstr "Der Agent arbeitet"
+
+#, python-format
+msgid "The agent is working on step %(n)s:"
+msgstr "Der Agent arbeitet an Schritt %(n)s:"
+
+msgid "The agent is working on this step"
+msgstr "Der Agent arbeitet an diesem Schritt"
+
+msgid "The agent is writing the decision record…"
+msgstr "Der Agent schreibt das Entscheidungsprotokoll …"
+
+msgid "The agent is writing the plan…"
+msgstr "Der Agent schreibt den Plan …"
+
+msgid "The agent needs you in the chat."
+msgstr "Der Agent braucht dich im Chat."
+
+msgid "The agent pauses here for your review"
+msgstr "Hier pausiert der Agent für deine Prüfung"
+
+msgid ""
+"The agent plans once you approve it. Comment on any line that is off; it "
+"rewrites the record and asks you again."
+msgstr ""
+"Der Agent plant, sobald du es freigibst. Kommentiere jede Zeile, die "
+"nicht stimmt; er schreibt das Protokoll um und fragt dich erneut."
+
+msgid "The agent sees it the next time it checks for feedback."
+msgstr "Der Agent sieht ihn, sobald er das nächste Mal nach Feedback schaut."
+
+msgid "The agent stops after each of these steps until you have looked at it"
+msgstr "Der Agent hält nach jedem dieser Schritte an, bis du ihn angesehen hast"
+
+msgid ""
+"The agent stops before its next step. Comment on steps, commits or single"
+" lines, then let it go on."
+msgstr ""
+"Der Agent hält vor seinem nächsten Schritt an. Kommentiere Schritte, "
+"Commits oder einzelne Zeilen und lass ihn dann weitermachen."
+
+msgid "The agent waits here for your review"
+msgstr "Hier wartet der Agent auf deine Prüfung"
+
+msgid ""
+"The agent waits, as you asked in the plan. Look at its commits, comment "
+"where needed, then let it go on."
+msgstr ""
+"Der Agent wartet, wie du es im Plan festgelegt hast. Sieh dir seine "
+"Commits an, kommentiere wo nötig und lass ihn dann weitermachen."
+
+msgid ""
+"The agent writes your answers down as an architecture decision record "
+"(ADR) before it plans."
+msgstr ""
+"Bevor er plant, hält der Agent deine Antworten als "
+"Architekturentscheidung (ADR) fest."
+
+msgid "The decision record appears here once the BBQing is done."
+msgstr ""
+"Das Entscheidungsprotokoll erscheint hier, sobald das BBQing "
+"abgeschlossen ist."
+
+msgid "The execution starts once the plan is approved."
+msgstr "Die Umsetzung beginnt, sobald der Plan freigegeben ist."
+
+msgid "The plan builds on these decisions."
+msgstr "Der Plan baut auf diesen Entscheidungen auf."
+
+msgid "The plan follows once the BBQing is done."
+msgstr "Der Plan folgt nach dem BBQing."
+
+msgid "The plan is frozen afterwards and the agent starts working on step 1."
+msgstr "Danach ist der Plan eingefroren und der Agent beginnt mit Schritt 1."
+
+msgid "Theme"
+msgstr "Farbschema"
+
+msgid "This commit changes no files."
+msgstr "Dieser Commit ändert keine Dateien."
+
+msgid ""
+"This commit was linked before bbq-me stored diffs, and its repository is "
+"on another machine."
+msgstr ""
+"Dieser Commit wurde verknüpft, bevor bbq-me Diffs gespeichert hat, und "
+"sein Repository liegt auf einem anderen Rechner."
+
+msgid "This order breaks dependencies, so the plan cannot be approved yet:"
+msgstr ""
+"Diese Reihenfolge verletzt Abhängigkeiten, deshalb kann der Plan noch "
+"nicht freigegeben werden:"
+
+msgid "This session has no decision record."
+msgstr "Diese Sitzung hat kein Entscheidungsprotokoll."
+
+msgid "This session skipped the BBQing."
+msgstr "Diese Sitzung hat das BBQing übersprungen."
+
+msgid "This sheet"
+msgstr "Diese Übersicht"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Update answer"
+msgstr "Antwort ändern"
+
+#, python-format
+msgid "Waiting for the agent to start step %(n)s:"
+msgstr "Der Agent beginnt gleich mit Schritt %(n)s:"
+
+msgid "Waiting for the agent to start this step"
+msgstr "Wartet darauf, dass der Agent diesen Schritt beginnt"
+
+msgid "Walk the other questions; ↵ opens one"
+msgstr "Durch die anderen Fragen gehen; ↵ öffnet eine"
+
+msgid "Walk the steps; ↵ shows one in full"
+msgstr "Durch die Schritte gehen; ↵ zeigt einen ganz"
+
+#, python-format
+msgid "What changed since revision %(n)s"
+msgstr "Änderungen seit Revision %(n)s"
+
+msgid "What should the agent change or consider? Markdown works."
+msgstr "Was soll der Agent ändern oder bedenken? Markdown funktioniert."
+
+msgid "You"
+msgstr "Du"
+
+msgid "You are looking at an older revision; changes here are not possible."
+msgstr "Du siehst eine ältere Revision; hier sind keine Änderungen möglich."
+
+msgid "Your answer"
+msgstr "Deine Antwort"
+
+msgid "Your answers"
+msgstr "Deine Antworten"
+
+msgid "Your approval"
+msgstr "Deine Freigabe"
+
+msgid "Your own answer, or anything the agent should know (optional)"
+msgstr "Eigene Antwort oder alles, was der Agent wissen sollte (optional)"
+
+msgid "Your review"
+msgstr "Deine Prüfung"
+
+#, python-format
+msgid "Your review of step %(n)s"
+msgstr "Deine Prüfung von Schritt %(n)s"
+
+msgid "Your review of the decision record"
+msgstr "Deine Prüfung des Entscheidungsprotokolls"
+
+msgid "[ and ] step between the parts"
+msgstr "[ und ] wechseln zwischen den Teilen"
+
+#, python-format
+msgid "about %(n)s changed lines"
+msgstr "etwa %(n)s geänderte Zeilen"
+
+msgid "after"
+msgstr "nach"
+
+msgid "agent"
+msgstr "Agent"
+
+msgid "answered"
+msgstr "beantwortet"
+
+msgid "approved"
+msgstr "freigegeben"
+
+msgid "back in"
+msgstr "wieder drin"
+
+msgid "being changed"
+msgstr "wird geändert"
+
+msgid "blocked"
+msgstr "blockiert"
+
+msgid "by the agent"
+msgstr "vom Agenten"
+
+msgid "by you"
+msgstr "von dir"
+
+msgid "committed"
+msgstr "committet"
+
+msgid "complex"
+msgstr "komplex"
+
+msgid "delete"
+msgstr "löschen"
+
+#, python-format
+msgid "deletes or renames %(num)s file"
+msgid_plural "deletes or renames %(num)s files"
+msgstr[0] "löscht oder benennt %(num)s Datei um"
+msgstr[1] "löscht oder benennt %(num)s Dateien um"
+
+msgid "done"
+msgstr "erledigt"
+
+msgid "e.g. Due dates for todos"
+msgstr "z. B. Fälligkeitsdaten für Todos"
+
+msgid "effort"
+msgstr "Aufwand"
+
+msgid "high risk"
+msgstr "hohes Risiko"
+
+msgid "in progress"
+msgstr "in Arbeit"
+
+msgid "in review"
+msgstr "in Prüfung"
+
+msgid "large effort"
+msgstr "großer Aufwand"
+
+msgid "medium risk"
+msgstr "mittleres Risiko"
+
+msgid "modify"
+msgstr "ändern"
+
+msgid "new"
+msgstr "neu"
+
+msgid "not changed"
+msgstr "nicht geändert"
+
+msgid "not read yet"
+msgstr "noch nicht gelesen"
+
+msgid "now"
+msgstr "jetzt"
+
+msgid "open"
+msgstr "offen"
+
+msgid "order problem"
+msgstr "Reihenfolgeproblem"
+
+msgid "pending"
+msgstr "offen"
+
+msgid "planned"
+msgstr "geplant"
+
+msgid "read by the agent"
+msgstr "vom Agenten gelesen"
+
+msgid "recommended"
+msgstr "empfohlen"
+
+msgid "rename"
+msgstr "umbenennen"
+
+msgid "resolved"
+msgstr "erledigt"
+
+msgid "review carefully"
+msgstr "sorgfältig prüfen"
+
+msgid "seen by the agent"
+msgstr "vom Agenten gelesen"
+
+msgid "sends"
+msgstr "sendet"
+
+msgid "sent"
+msgstr "gesendet"
+
+msgid "skipped"
+msgstr "übersprungen"
+
+#, python-format
+msgid "spread over %(n)s directories"
+msgstr "über %(n)s Verzeichnisse verteilt"
+
+#, python-format
+msgid "step %(a)s → %(b)s"
+msgstr "Schritt %(a)s → %(b)s"
+
+#, python-format
+msgid "step %(n)s"
+msgstr "Schritt %(n)s"
+
+msgid "via trailer"
+msgstr "per Trailer"
+
+msgid "waiting for you"
+msgstr "wartet auf dich"
+
+msgid "you"
+msgstr "du"
+
+msgid "you review it before the agent goes on"
+msgstr "du prüfst ihn, bevor der Agent weitermacht"
+
+#, python-format
+msgid "“%(a)s” comes before “%(b)s”, which it needs."
+msgstr "„%(a)s“ kommt vor „%(b)s“, das es braucht."
+
+#, python-format
+msgid "“%(a)s” needs “%(b)s”, which is skipped."
+msgstr "„%(a)s“ braucht „%(b)s“, das übersprungen ist."
+

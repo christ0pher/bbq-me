@@ -1,0 +1,335 @@
+{% from "platform/macros.html" import when, icon, not_yet with context %}
+{% set sid = session_id %}
+{% set steps = view.steps | sort(attribute='position') %}
+{% if not steps %}
+{{ not_yet(_('The execution starts once the plan is approved.'), 'plan') }}
+{% else %}
+{% set running = view.session.phase == 'execute' %}
+{% set paused = view.session.paused_at and running %}
+{% set gate_key = view.session.paused_after if paused else none %}
+{% set open_steps = steps | rejectattr('status', 'in', ['done', 'skipped']) | list %}
+{# In review: the step is done and the agent waits at its gate until the user has looked. #}
+{% set review_steps = steps | selectattr('key', 'eq', gate_key) | list if gate_key else [] %}
+{% set done_steps = steps | selectattr('status', 'eq', 'done') | rejectattr('key', 'eq', gate_key or '') | list | reverse | list %}
+{% set skipped_steps = steps | selectattr('status', 'eq', 'skipped') | list %}
+{% set status_name = {'done': _('done'), 'in_progress': _('in progress'), 'blocked': _('blocked'), 'skipped': _('skipped'), 'pending': _('pending'), 'review': _('in review')} %}
+{% set doing, at = activity %}
+{# The agent's own line (what it does right now) shows while it runs; `here`: it is the step in focus. #}
+{% set agent_line = running and not paused %}
+{% set here = agent_line and at and focus and at.key == focus.key %}
+{% set upcoming = (open_steps | selectattr('status', 'eq', 'pending') | rejectattr('key', 'eq', at.key if at else '') | first) if at and running else none %}
+
+{# Brings a step into focus; an empty key lets the view follow the agent again. #}
+{% macro focus_link(key, text) -%}
+<button type="button" class="link link-hover text-left font-medium"
+        hx-get="/ui/sessions/{{ sid }}/execution?focus={{ key }}" hx-target="#region-execution" hx-swap="innerMorph"
+        data-carry-into="exec-focus" data-carry-value="{{ key }}">{{ text }}</button>
+{%- endmacro %}
+
+{# What the step is to the user: its status, or `review` while the agent waits at its gate. #}
+{% macro state_of(s) -%}{{ 'review' if s.key == gate_key else s.status }}{%- endmacro %}
+
+{% macro mark(s, size) -%}
+{% set state = state_of(s) %}
+<span class="mt-0.5 inline-flex {{ size }} shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors duration-300
+             {{ {'done': 'bg-success/15 text-success', 'review': 'bg-accent text-accent-content ring-4 ring-accent/20', 'in_progress': 'bg-primary text-primary-content ring-4 ring-primary/20', 'blocked': 'bg-error text-error-content', 'skipped': 'border border-dashed border-base-300 font-normal text-base-content/60', 'pending': 'border border-base-300 bg-base-100 font-normal text-base-content/75'}[state] }}"
+      aria-hidden="true">
+  {% if state == 'done' %}{{ icon('check', 'size-3.5') }}{% elif state == 'review' %}{{ icon('eye', 'size-3.5') }}{% elif state == 'blocked' %}!{% else %}{{ s.position }}{% endif %}
+</span>
+{%- endmacro %}
+
+{# A step that is not in focus: one quiet row; a click (or J / K, then ↵) brings it into focus. #}
+{% macro row(s, kind) -%}
+{% set current = focus and focus.key == s.key %}
+{% set n_commits = view.commits_of(s.key) | length %}
+{% set planned_files = view.files[s.key] | selectattr('change') | list %}
+{% set touched_files = planned_files | rejectattr('state', 'eq', 'planned') | list %}
+{# Files say how far a step is while it is at work; a finished step says it with its check. #}
+{% set show_files = planned_files and touched_files and s.status not in ('done', 'skipped') %}
+<li id="exec-row-{{ s.key }}" class="arrive">
+  <button type="button" data-list-toggle
+          class="flex w-full items-start gap-3 rounded-field px-3 py-2.5 text-left transition-colors hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-primary {{ 'border border-base-300 bg-base-100' if kind == 'next' and not current }} {{ 'bg-primary/8' if current }}"
+          hx-get="/ui/sessions/{{ sid }}/execution?focus={{ s.key }}&scroll=true" hx-target="#region-execution" hx-swap="innerMorph"
+          data-carry-into="exec-focus" data-carry-value="{{ s.key }}" {% if current %}aria-current="true"{% endif %}>
+    {{ mark(s, 'size-6') }}
+    <span class="min-w-0 flex-1">
+      <span class="sr-only">{{ _('Step %(n)s', n=s.position) }}, {{ status_name[state_of(s)] }}:</span>
+      {% if kind == 'next' %}<span class="mb-0.5 block text-sm font-medium text-base-content/80">{{ _('Next') }}</span>{% endif %}
+      <span class="block text-pretty line-clamp-2 {{ '' if current else 'text-base-content/80' }}">
+        {% if s.status == 'done' %}<span class="text-base-content/60" aria-hidden="true">{{ s.position }}.</span> {% endif %}<span class="{{ 'line-through' if s.status == 'skipped' }}">{{ s.title | inline }}</span>
+      </span>
+      {% if s.status in ('in_progress', 'blocked') or n_commits or show_files %}
+      <span class="block truncate text-sm {{ 'font-medium text-error' if s.status == 'blocked' else 'text-base-content/75' }}">
+        {%- if s.status in ('in_progress', 'blocked') %}{{ status_name[s.status] }}{% if n_commits or show_files %} · {% endif %}{% endif -%}
+        {%- if n_commits %}{{ ngettext('%(num)s commit', '%(num)s commits', n_commits) }}{% if show_files %} · {% endif %}{% endif -%}
+        {%- if show_files %}{{ _('%(done)s of %(all)s files', done=touched_files | length, all=planned_files | length) }}{% endif -%}
+      </span>
+      {% endif %}
+      {% if s.gate and running and (s.status != 'done' or gate_key == s.key) %}
+      {# A review gate still ahead (or the one the agent waits at); passed gates say nothing. #}
+      <span class="mt-0.5 flex items-center gap-1.5 text-sm font-medium text-accent" data-gate="{{ s.key }}">
+        {{ icon('pause', 'size-3.5') }}{{ _('The agent waits here for your review') if gate_key == s.key else _('The agent pauses here for your review') }}
+      </span>
+      {% endif %}
+    </span>
+  </button>
+</li>
+{%- endmacro %}
+
+<div class="flex flex-col gap-5">
+  {# The step the user picked travels with every live refresh (page.html includes [data-carry]);
+     empty: the view follows the agent from step to step. #}
+  <input type="hidden" name="focus" id="exec-focus" value="{{ focus.key if picked and focus else '' }}" data-carry>
+
+  {% if view.session.phase == 'done' %}
+  {# The end of a session: a recap with a check that draws itself, not a chip. #}
+  <div class="arrive flex flex-wrap items-center gap-x-4 gap-y-1 rounded-box bg-success/10 px-4 py-3" role="status">
+    <span class="flex items-center gap-2.5 text-lg font-semibold">
+      <svg class="done-check size-7 shrink-0 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" opacity=".35"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
+      {{ _('All done') }}
+    </span>
+    <span class="text-base-content/80">
+      {{ ngettext('%(num)s step done', '%(num)s steps done', done_steps | length) }} · {{ ngettext('%(num)s commit', '%(num)s commits', view.commits | length) }}{% if view.session.branch %} · <code class="font-mono">{{ view.session.branch }}</code>{% endif %}
+    </span>
+  </div>
+  {% elif gate_key %}
+  {% set gate_step = steps | selectattr('key', 'eq', gate_key) | first %}
+  {# A review gate of the plan: the step is done, the agent waits for the user's look at it. #}
+  <div class="arrive flex flex-col gap-x-6 gap-y-3 rounded-box border border-accent/40 bg-accent/10 px-4 py-3 sm:flex-row sm:items-center" role="status" id="review-gate">
+    <p class="flex min-w-0 flex-1 items-start gap-2.5 text-pretty">
+      {{ icon('pause', 'size-5 mt-0.5 text-accent') }}
+      <span><span class="font-semibold">{{ _('Your review of step %(n)s', n=gate_step.position) }}</span>{% if not focus or focus.key != gate_key %}: {{ focus_link(gate_key, gate_step.title | inline) }}{% endif %}
+        · {{ _('The agent waits, as you asked in the plan. Look at its commits, comment where needed, then let it go on.') }}</span>
+    </p>
+    {# No focus sent along: after the review the view follows the agent again. #}
+    <button class="btn btn-sm btn-primary shrink-0 gap-1.5 self-start sm:self-center" hx-post="/ui/sessions/{{ sid }}/execution/resume" hx-target="#region-execution" hx-swap="innerMorph"
+            data-carry-into="exec-focus" data-carry-value="">
+      {{ icon('play', 'size-4') }} {{ _('Reviewed, go on') }}
+    </button>
+  </div>
+  {% elif paused %}
+  {# Paused: the agent stops before its next step; comments are the point of it. #}
+  <div class="arrive flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box border border-accent/40 bg-accent/10 px-4 py-3" role="status">
+    <p class="flex items-center gap-2.5">
+      {{ icon('pause', 'size-5 text-accent') }}
+      <span><span class="font-semibold">{{ _('Paused by %(name)s', name=person_name(view.session.paused_by)) if view.session.paused_by and view.session.paused_by != me else _('Paused') }}</span> · {{ _('The agent stops before its next step. Comment on steps, commits or single lines, then let it go on.') }}</span>
+    </p>
+    <button class="btn btn-sm btn-primary gap-1.5" hx-post="/ui/sessions/{{ sid }}/execution/resume" hx-target="#region-execution" hx-swap="innerMorph" hx-include="#exec-focus">
+      {{ icon('play', 'size-4') }} {{ _('Resume') }}
+    </button>
+  </div>
+  {% endif %}
+
+  {# --- the step in focus, always in the same place; beside it the list of all steps: where the
+       agent is, what comes next, what is done. Without a pick the focus follows the agent. ---- #}
+  <div class="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <div class="flex min-w-0 flex-col gap-3">
+      {% if agent_line %}
+      {# What the user is waiting for, in one sentence (the agent starts, works, is stuck, or wraps
+         up), and the one control. Paused: the banner above says it. #}
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <p class="flex min-w-0 items-start gap-2.5 font-medium text-pretty" role="status">
+          {% if doing == 'blocked' %}
+          {{ icon('info', 'size-5 mt-0.5 text-error') }}
+          {% else %}
+          <span class="loading loading-dots loading-sm mt-0.5 shrink-0 text-primary" aria-hidden="true"></span>
+          {% endif %}
+          {% if here %}
+          <span>{{ {'working': _('The agent is working on this step'), 'starting': _('Waiting for the agent to start this step'), 'blocked': _('Blocked at this step.') ~ ' ' ~ _('The agent needs you in the chat.')}[doing] }}</span>
+          {% elif at %}
+          <span>{{ {'working': _('The agent is working on step %(n)s:', n=at.position), 'starting': _('Waiting for the agent to start step %(n)s:', n=at.position), 'blocked': _('Blocked at step %(n)s:', n=at.position)}[doing] }}
+            {{ focus_link('', at.title | inline) }}{% if doing == 'blocked' %}. {{ _('The agent needs you in the chat.') }}{% endif %}</span>
+          {% else %}
+          <span>{{ _('Every step is done. Waiting for the agent to close the session.') }}</span>
+          {% endif %}
+        </p>
+        <button class="btn btn-sm gap-1.5" hx-post="/ui/sessions/{{ sid }}/execution/pause" hx-target="#region-execution" hx-swap="innerMorph" hx-include="#exec-focus"
+                title="{{ _('Stop the agent before its next step, to comment in peace') }}">
+          {{ icon('pause', 'size-4') }} {{ _('Pause') }}
+        </button>
+      </div>
+      {% endif %}
+
+      {% if focus %}
+      {% set s = focus %}
+      {% set commits = view.commits_of(s.key) %}
+      {% set reviewing = gate_key == s.key %}
+      <section id="exec-step-{{ s.key }}" data-step aria-labelledby="exec-title-{{ s.key }}" {% if scroll %}data-scroll-into-view="keep-focus"{% endif %}
+               class="arrive scroll-mt-16 rounded-box border bg-base-100 {{ 'border-accent/60 shadow-md' if reviewing else ('border-primary/60 shadow-md' if here else 'border-base-300') }}">
+        <header class="flex items-start gap-4 px-4 pt-4 sm:px-5">
+          {{ mark(s, 'size-7') }}
+          <div class="min-w-0 flex-1">
+            {% if not here %}
+            <p class="mb-0.5 text-sm {{ 'font-medium text-error' if s.status == 'blocked' else ('font-medium text-accent' if reviewing else 'text-base-content/70') }}">{{ _('Step %(n)s', n=s.position) }} · {{ status_name[state_of(s)] }}</p>
+            {% endif %}
+            <h2 id="exec-title-{{ s.key }}" class="text-xl font-semibold leading-snug text-pretty {{ 'text-base-content/60 line-through' if s.status == 'skipped' }}">{{ s.title | inline }}</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost shrink-0 gap-1"
+                  data-open-dialog="/ui/sessions/{{ sid }}/feedback/new?target=exec:step:{{ s.key }}&label={{ ('%d. %s' % (s.position, s.title)) | urlencode }}"
+                  aria-label="{{ _('Comment on step %(n)s', n=s.position) }}">
+            {{ icon('comment', 'size-3.5') }}<span class="hidden sm:inline">{{ _('Comment') }}</span>
+          </button>
+        </header>
+
+        <div class="flex flex-col gap-4 px-4 pt-3 pb-5 sm:pr-5 sm:pl-16">
+          {% if s.note %}<p class="{{ 'font-medium text-error' if s.status == 'blocked' }}">{{ s.note }}</p>{% endif %}
+          {% if s.summary %}<div class="prose max-w-prose text-base-content/85">{{ s.summary | markdown }}</div>{% endif %}
+
+          {% set files = view.files[s.key] %}
+          {% set planned = files | selectattr('change') | list %}
+          {% set extra = files | rejectattr('change') | list %}
+          {% if files and s.status != 'skipped' %}
+          {# The files the plan names for this step and how far each is: planned, being changed
+             (uncommitted in the working tree), changed (in a linked commit). Then what the plan did not name. #}
+          {% set touched = planned | rejectattr('state', 'eq', 'planned') | list %}
+          {% set change_name = {'new': _('new'), 'modify': _('modify'), 'delete': _('delete'), 'rename': _('rename')} %}
+          <section id="exec-files-{{ s.key }}" aria-labelledby="exec-files-title-{{ s.key }}" class="flex flex-col gap-1.5">
+            <div class="flex items-center gap-3">
+              <h3 id="exec-files-title-{{ s.key }}" class="text-sm font-semibold text-base-content/80">{{ _('Files') }}</h3>
+              {% if planned %}
+              <span class="text-sm text-base-content/75">{{ _('%(done)s of %(all)s planned files changed', done=touched | length, all=planned | length) }}</span>
+              {# Green once every planned file is in a commit; until then the colour of work in progress. #}
+              <progress class="progress h-1.5 w-24 {{ 'progress-success' if planned | selectattr('state', 'eq', 'changed') | list | length == planned | length else 'progress-primary' }}" value="{{ touched | length }}" max="{{ planned | length }}" aria-hidden="true"></progress>
+              {% endif %}
+            </div>
+            <ul class="flex flex-col">
+              {% for f in planned %}
+              {% set idle = f.state == 'planned' %}
+              <li class="flex items-baseline gap-2.5 py-0.5" data-file="{{ f.path }}" data-file-state="{{ f.state }}">
+                <span class="flex w-4 shrink-0 translate-y-0.5 justify-center self-start pt-1" aria-hidden="true">
+                  {% if f.state == 'changed' %}{{ icon('check', 'size-4 text-success') }}
+                  {% elif f.state == 'changing' %}<span class="file-changing size-2.5 rounded-full bg-primary"></span>
+                  {% else %}<span class="size-2.5 rounded-full border border-base-content/40"></span>{% endif %}
+                </span>
+                <code class="min-w-0 font-mono text-sm break-all {{ 'text-base-content/70' if idle }}">{{ f.path }}</code>
+                <span class="hidden min-w-0 flex-1 truncate text-sm text-base-content/70 sm:block" {% if f.description %}title="{{ f.description }}"{% endif %}>{{ change_name.get(f.change, f.change) }}{% if f.description %} · {{ f.description | inline }}{% endif %}</span>
+                <span class="ml-auto shrink-0 text-sm {{ 'font-medium' if f.state == 'changing' else 'text-base-content/75' }}">
+                  {{ {'changed': _('committed'), 'changing': _('being changed'), 'planned': _('not changed') if s.status == 'done' else _('planned')}[f.state] }}
+                </span>
+              </li>
+              {% endfor %}
+            </ul>
+            {% if extra %}
+            <p class="mt-1 text-sm text-base-content/75">{{ _('Changed, but not in the plan:') }}</p>
+            <ul class="flex flex-col">
+              {% for f in extra %}
+              <li class="flex items-baseline gap-2.5 py-0.5" data-file="{{ f.path }}" data-file-state="unplanned">
+                <span class="flex w-4 shrink-0 justify-center font-mono text-sm text-base-content/60" aria-hidden="true">+</span>
+                <code class="min-w-0 font-mono text-sm break-all">{{ f.path }}</code>
+              </li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </section>
+          {% endif %}
+
+          {% if commits %}
+          <ul class="flex flex-col gap-2">
+            {% for c in commits %}
+            <li id="commit-item-{{ c.sha }}" class="arrive rounded-box border border-base-300 bg-base-100">
+              {# CSS-only toggle: no clipping of wide diffs, and a morph swap keeps it open. #}
+              <input type="checkbox" id="commit-{{ c.sha }}" class="peer sr-only" {{ 'checked' if loop.last and (s.status == 'in_progress' or reviewing) }}>
+              <label for="commit-{{ c.sha }}" class="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-box px-3 py-2 text-sm hover:bg-base-200 peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
+                {{ icon('commit', 'size-4 text-base-content/60') }}
+                <code class="font-mono text-sm text-base-content/80">{{ c.sha[:8] }}</code>
+                <span class="flex-1 min-w-0 truncate font-medium">{{ c.subject }}</span>
+                <span class="text-sm text-base-content/70">{{ c.author }} · {{ when(c.committed_at) }}</span>
+                {% if c.linked_by == 'trailer' %}<span class="text-sm text-base-content/70" title="{{ _('Linked by the Plan-Step trailer in the commit message') }}">{{ _('via trailer') }}</span>{% endif %}
+              </label>
+              <div class="hidden peer-checked:flex flex-col gap-3 border-t border-base-300 p-3">
+                <div class="flex items-start gap-3">
+                  {% if c.body %}<pre class="min-w-0 flex-1 whitespace-pre-wrap rounded-field bg-base-200 p-3 text-sm">{{ c.body }}</pre>{% endif %}
+                  {# The same changes with the whole window to themselves (issue #2). #}
+                  <button type="button" class="btn btn-sm btn-ghost ml-auto shrink-0 gap-1.5" data-open-wide="/ui/sessions/{{ sid }}/execution/commits/{{ c.sha }}/wide"
+                          title="{{ _('Show these changes in a larger view') }}">
+                    {{ icon('expand', 'size-3.5') }} {{ _('Larger view') }}
+                  </button>
+                </div>
+                {# Loaded once and kept across live refreshes (hx-preserve), so open diffs do not flicker. #}
+                <div id="diff-{{ c.sha }}" class="overflow-x-auto" hx-preserve hx-get="/ui/sessions/{{ sid }}/execution/commits/{{ c.sha }}" hx-trigger="load">
+                  <div class="skeleton h-24 w-full"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div id="commit-thread-{{ c.sha }}" class="flex-1" hx-get="/ui/sessions/{{ sid }}/feedback/thread?target=exec:commit:{{ c.sha }}" hx-trigger="load, feedback-changed from:#live"></div>
+                  <button type="button" class="btn btn-sm btn-ghost gap-1 self-start"
+                          data-open-dialog="/ui/sessions/{{ sid }}/feedback/new?target=exec:commit:{{ c.sha }}&label={{ (c.sha[:8] ~ ' ' ~ c.subject) | urlencode }}">
+                    {{ icon('comment', 'size-3.5') }} {{ _('Comment on this commit') }}
+                  </button>
+                </div>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% elif s.status != 'skipped' %}
+          <p class="text-base-content/70">{{ _('No commits are linked to this step.') if s.status == 'done' else _('No commits yet.') }}</p>
+          {% endif %}
+
+          <div id="step-thread-{{ s.key }}" class="empty:hidden" hx-get="/ui/sessions/{{ sid }}/feedback/thread?target=exec:step:{{ s.key }}" hx-trigger="load, feedback-changed from:#live"></div>
+        </div>
+      </section>
+      {% endif %}
+    </div>
+
+    {# The one list of steps. J / K walk its rows, ↵ brings one into focus. #}
+    <aside data-list-keys class="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--bar-h)+1rem)] lg:max-h-[calc(100dvh-var(--bar-h)-2rem)] lg:overflow-y-auto lg:pr-1">
+      {% if running %}
+      {# How far the whole execution is: finished steps, and the planned files touched so far. #}
+      {% set p = view.progress %}
+      <div id="exec-progress" class="flex flex-col gap-1.5">
+        <p class="flex items-baseline justify-between gap-3 text-sm">
+          <span class="font-semibold text-base-content/80">{{ _('%(done)s of %(all)s steps done', done=p.steps_done, all=p.steps) }}</span>
+          {% if p.files %}<span class="text-base-content/70">{{ _('%(done)s of %(all)s files', done=p.files_touched, all=p.files) }}</span>{% endif %}
+        </p>
+        <progress class="progress progress-primary h-1.5 w-full" value="{{ (p.fraction * 100) | round | int }}" max="100"
+                  aria-label="{{ _('Progress of the execution') }}"></progress>
+      </div>
+      {% endif %}
+      {% if review_steps %}
+      {# First, and in the colour of "waiting for you": what the user is asked to look at. #}
+      <section aria-labelledby="exec-review-title" id="exec-review">
+        <h3 id="exec-review-title" class="flex items-baseline justify-between text-sm font-semibold text-accent">
+          {{ _('In review') }}
+          <span class="font-normal text-base-content/70">{{ review_steps | length }}</span>
+        </h3>
+        <ol class="mt-2 flex flex-col gap-1">
+          {% for s in review_steps %}{{ row(s, 'review') }}{% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+      {% if open_steps %}
+      <section aria-labelledby="exec-open-title">
+        <h3 id="exec-open-title" class="flex items-baseline justify-between text-sm font-semibold text-base-content/80">
+          {{ _('Open') if running else _('Not done') }}
+          <span class="font-normal text-base-content/70">{{ open_steps | length }}</span>
+        </h3>
+        <ol class="mt-2 flex flex-col gap-1">
+          {% for s in open_steps %}{{ row(s, 'next' if upcoming and upcoming.key == s.key else 'open') }}{% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+      {% if done_steps %}
+      <section aria-labelledby="exec-done-title">
+        <h3 id="exec-done-title" class="flex items-baseline justify-between text-sm font-semibold text-base-content/80">
+          {{ _('Done') }}
+          <span class="font-normal text-base-content/70">{{ done_steps | length }}</span>
+        </h3>
+        <ol class="mt-2 flex flex-col gap-1">
+          {% for s in done_steps %}{{ row(s, 'done') }}{% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+      {% if skipped_steps %}
+      <section aria-labelledby="exec-skipped-title">
+        <h3 id="exec-skipped-title" class="flex items-baseline justify-between text-sm font-semibold text-base-content/80">
+          {{ _('Skipped') }}
+          <span class="font-normal text-base-content/70">{{ skipped_steps | length }}</span>
+        </h3>
+        <ol class="mt-2 flex flex-col gap-1">
+          {% for s in skipped_steps %}{{ row(s, 'skipped') }}{% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endif %}

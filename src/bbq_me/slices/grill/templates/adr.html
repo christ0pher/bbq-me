@@ -1,0 +1,130 @@
+{% from "platform/macros.html" import icon, when, next_part, not_yet, agent_at_work with context %}
+{% set sid = session_id %}
+{% set grill = view.grill %}
+{% if not grill.adr_path %}
+{% if grill.phase == 'grill' and view.questions and not view.open %}
+{{ agent_at_work(_('The agent is writing the decision record…'), _('Every question is answered. The record appears here; follow-up questions, if any, arrive under BBQing.')) }}
+{% elif grill.phase == 'grill' %}
+{{ not_yet(_('The decision record appears here once the BBQing is done.'), 'grill', _('The agent writes your answers down as an architecture decision record (ADR) before it plans.')) }}
+{% else %}
+{{ not_yet(_('This session has no decision record.'), 'plan') }}
+{% endif %}
+{% else %}
+<div class="flex flex-col gap-5">
+  {% if grill.phase != 'grill' %}
+  {{ next_part('plan', _('The plan builds on these decisions.')) }}
+  {% else %}
+  {# The record is written; the agent plans only once the user has read and approved it. #}
+  <div class="arrive flex flex-col gap-x-6 gap-y-3 rounded-box border border-accent/40 bg-accent/10 px-4 py-3 sm:flex-row sm:items-center" role="status" id="adr-review">
+    <p class="flex min-w-0 flex-1 items-start gap-2.5 text-pretty">
+      {{ icon('pause', 'size-5 mt-0.5 text-accent') }}
+      <span><span class="font-semibold">{{ _('Your review of the decision record') }}</span>
+        · {{ _('The agent plans once you approve it. Comment on any line that is off; it rewrites the record and asks you again.') }}</span>
+    </p>
+    <button class="btn btn-sm btn-primary shrink-0 gap-1.5 self-start sm:self-center" hx-post="/ui/sessions/{{ sid }}/grill/adr/approve" hx-target="#region-adr" hx-swap="innerMorph">
+      {{ icon('check', 'size-4') }} {{ _('Approve, plan next') }}
+    </button>
+  </div>
+  {% endif %}
+  {% if doc %}
+  {# The record as a document: a sheet on a quiet stage, one row per line (block) of the file.
+     Each line takes comments (its button, or J / K and ↵); they sit beside it in the margin and
+     reach the agent, which rewrites the record. The lines its last rewrite changed carry a bar. #}
+  {% set meta_after_title = doc.meta and doc.rows and doc.rows[0].block.kind == 'h1' %}
+  {% macro meta_row() -%}
+  <div class="doc-row" data-kind="meta">
+    <dl class="doc-cell flex flex-wrap gap-x-6 gap-y-1 text-sm">
+      {% for key, value in doc.meta %}
+      <div class="flex gap-1.5"><dt class="text-base-content/70 first-letter:uppercase">{{ key }}</dt><dd class="font-medium">{{ value }}</dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+  {%- endmacro %}
+  <div class="doc-stage">
+    {% if doc.outline %}
+    <nav class="hidden text-sm xl:sticky xl:top-[calc(var(--bar-h)+1.5rem)] xl:block xl:max-h-[calc(100dvh-var(--bar-h)-3rem)] xl:overflow-y-auto" aria-labelledby="adr-outline-title">
+      <h3 id="adr-outline-title" class="font-semibold text-base-content/80">{{ _('Contents') }}</h3>
+      <ol class="mt-2 flex flex-col border-l border-base-300" data-scroll-spy>
+        {% for h in doc.outline %}
+        <li><a href="#adr" data-goto-tab="adr" data-goto="#adr-l{{ h.line }} > .doc-cell" data-spy="adr-l{{ h.line }}"
+               class="-ml-px block border-l border-transparent py-1 text-pretty text-base-content/75 transition-colors hover:border-base-content/40 hover:text-base-content aria-[current=true]:border-primary aria-[current=true]:font-medium aria-[current=true]:text-base-content {{ 'pl-6' if h.kind == 'h3' else 'pl-3' }}">{{ h.title | inline }}</a></li>
+        {% endfor %}
+      </ol>
+    </nav>
+    {% else %}
+    <div class="hidden xl:block"></div>
+    {% endif %}
+    <div class="min-w-0">
+      <div class="doc" data-list-keys data-sidenotes>
+        <div class="doc-sheet" aria-hidden="true"></div>
+        <article aria-label="{{ grill.adr_path }}">
+          <div class="doc-row" data-kind="head">
+            <div class="doc-cell flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-base-content/70">
+              <span class="min-w-0 truncate font-mono">{{ grill.adr_path }}</span>
+              {% if doc.rewritten %}
+              <span class="flex items-center gap-2" id="adr-rewritten">
+                {% if doc.changed %}<span class="doc-change-key" aria-hidden="true"></span>{% endif %}
+                <span>{{ _('Rewritten by the agent') }}{% if doc.revised_at %} · {{ when(doc.revised_at) }}{% endif %}{% if doc.changed %} · {{ ngettext('%(num)s changed line', '%(num)s changed lines', doc.changed) }}{% endif %}</span>
+              </span>
+              {% endif %}
+            </div>
+            {% if not doc.commented %}
+            {% set keys %}<kbd class="kbd kbd-sm">J</kbd> <kbd class="kbd kbd-sm">K</kbd>{% endset %}
+            {% set enter %}<kbd class="kbd kbd-sm">↵</kbd>{% endset %}
+            <div class="doc-notes max-lg:hidden"><p class="text-sm text-pretty text-base-content/70">
+              {{ _('Comment on any line: point at it and click the bubble, or walk the lines with %(keys)s and press %(enter)s. The agent then rewrites the record.', keys=keys, enter=enter) | safe }}
+            </p></div>
+            {% endif %}
+          </div>
+          {% if doc.meta and not meta_after_title %}{{ meta_row() }}{% endif %}
+          {% for row in doc.rows %}
+          {% set b = row.block %}
+          <div id="adr-l{{ b.line }}" class="doc-row" data-kind="{{ b.kind }}">
+            <div class="doc-cell">
+              {% if row.changed %}<span class="doc-change" role="img" aria-label="{{ _('Changed in the last rewrite') }}" title="{{ _('Changed in the last rewrite') }}"></span>{% endif %}
+              <button type="button" class="doc-comment" data-list-toggle data-open-dialog="/ui/sessions/{{ sid }}/grill/adr/comment?line={{ b.line }}"
+                      aria-label="{{ _('Comment on line %(n)s', n=b.line) }}" title="{{ _('Comment on this line') }}">{{ icon('comment', 'size-4') }}</button>
+              <div class="prose max-w-none">{{ b.html }}</div>
+            </div>
+            {% if row.comments %}
+            <div class="doc-notes" data-sidenote>
+              {# Collapsible, so a long thread does not hide the notes below it; live refreshes keep
+                 the reader's choice (data-keep-open). #}
+              <details class="doc-note" open data-keep-open>
+              <summary class="doc-note-toggle" title="{{ _('Show or hide the comments on this line') }}">
+                <span class="doc-note-open">{{ _('Collapse') }}{{ icon('up', 'size-3.5') }}</span>
+                <span class="doc-note-closed">{{ icon('comment', 'size-3.5') }}{{ _('Comments') }}{{ icon('down', 'size-3.5') }}</span>
+              </summary>
+              <div class="flex flex-col gap-2">
+              {% for marker, moved in row.comments %}
+              {# Kept across live refreshes (hx-preserve); the thread refreshes itself. `moved`: the line
+                 was rewritten since, so the thread shows the text the comment was about. #}
+              <div id="adr-thread-{{ marker | replace(':', '-') }}{{ '-moved' if moved }}" data-marker="{{ marker }}" class="[&>ul]:mt-0" hx-preserve
+                   hx-get="/ui/sessions/{{ sid }}/feedback/thread?target=adr:line:{{ marker }}&quote={{ 'true' if moved else 'false' }}" hx-trigger="load, feedback-changed from:#live"></div>
+              {% endfor %}
+              </div>
+              </details>
+            </div>
+            {% endif %}
+          </div>
+          {% if loop.first and meta_after_title %}{{ meta_row() }}{% endif %}
+          {% endfor %}
+        </article>
+      </div>
+      <div class="doc-foot">
+        <div class="flex justify-end">
+          <button class="btn btn-sm btn-ghost gap-1.5" data-open-dialog="/ui/sessions/{{ sid }}/feedback/new?target=adr&label={{ grill.adr_path | urlencode }}">
+            {{ icon('comment') }} {{ _('Comment on the whole record') }}
+          </button>
+        </div>
+        <div id="adr-thread" class="[&>ul]:mt-0" hx-get="/ui/sessions/{{ sid }}/feedback/thread?target=adr" hx-trigger="load, feedback-changed from:#live"></div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div role="alert" class="alert alert-warning alert-soft">
+    {{ _('%(path)s cannot be read from the repository right now. It may have been moved or not committed yet; the agent can point to it with `bbq-me grill revise --adr <path>`.', path=grill.adr_path) | inline }}
+  </div>
+  {% endif %}
+</div>
+{% endif %}

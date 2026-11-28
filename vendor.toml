@@ -1,0 +1,88 @@
+# Vendored front-end assets (ADR 0001). Nothing is loaded from a CDN at runtime.
+#
+# `vendor-sync` downloads every file below and checks it against the SHA-256 in
+# vendor.lock.toml; `vendor-sync --check` only verifies the committed files (CI).
+# To bump a library: change `version`, run `vendor-sync --update` (downloads and
+# re-hashes everything; review the diff), commit files and lock together.
+#
+# `{version}` in a URL is replaced by the entry's version. `dest` is relative to
+# the repository root.
+
+[[asset]]
+name = "htmx"
+version = "4.0.1"
+license = "0BSD"
+files = [
+  { url = "https://cdn.jsdelivr.net/npm/htmx.org@{version}/dist/htmx.min.js", dest = "src/bbq_me/platform/static/vendor/htmx/htmx.min.js" },
+  { url = "https://cdn.jsdelivr.net/npm/htmx.org@{version}/dist/ext/hx-sse.min.js", dest = "src/bbq_me/platform/static/vendor/htmx/hx-sse.min.js" },
+  { url = "https://cdn.jsdelivr.net/npm/htmx.org@{version}/LICENSE", dest = "src/bbq_me/platform/static/vendor/htmx/LICENSE" },
+]
+
+[[asset]]
+name = "diff2html"
+version = "3.4.56"
+license = "MIT"
+files = [
+  { url = "https://cdn.jsdelivr.net/npm/diff2html@{version}/bundles/js/diff2html-ui.min.js", dest = "src/bbq_me/platform/static/vendor/diff2html/diff2html-ui.min.js" },
+  { url = "https://cdn.jsdelivr.net/npm/diff2html@{version}/bundles/css/diff2html.min.css", dest = "src/bbq_me/platform/static/vendor/diff2html/diff2html.min.css" },
+  { url = "https://cdn.jsdelivr.net/npm/diff2html@{version}/LICENSE.md", dest = "src/bbq_me/platform/static/vendor/diff2html/LICENSE.md" },
+]
+
+[[asset]]
+name = "highlight.js"
+version = "11.12.0"
+license = "BSD-3-Clause"
+files = [
+  { url = "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@{version}/highlight.min.js", dest = "src/bbq_me/platform/static/vendor/highlight/highlight.min.js" },
+  { url = "https://cdn.jsdelivr.net/npm/highlight.js@{version}/LICENSE", dest = "src/bbq_me/platform/static/vendor/highlight/LICENSE" },
+]
+
+[[asset]]
+name = "mermaid"
+version = "12.3.0"
+license = "MIT"
+files = [
+  { url = "https://cdn.jsdelivr.net/npm/mermaid@{version}/dist/mermaid.min.js", dest = "src/bbq_me/platform/static/vendor/mermaid/mermaid.min.js" },
+  { url = "https://cdn.jsdelivr.net/npm/mermaid@{version}/LICENSE", dest = "src/bbq_me/platform/static/vendor/mermaid/LICENSE" },
+]
+
+[[asset]]
+name = "sortablejs"
+version = "1.15.7"
+license = "MIT"
+files = [
+  { url = "https://cdn.jsdelivr.net/npm/sortablejs@{version}/Sortable.min.js", dest = "src/bbq_me/platform/static/vendor/sortable/Sortable.min.js" },
+  { url = "https://cdn.jsdelivr.net/npm/sortablejs@{version}/LICENSE", dest = "src/bbq_me/platform/static/vendor/sortable/LICENSE" },
+]
+
+# Atkinson Hyperlegible Next and Mono: typefaces designed for legibility (PRODUCT.md:
+# people read many plans a day). Latin subset (incl. German umlauts), variable weight.
+[[asset]]
+name = "atkinson-hyperlegible-next"
+version = "5.3.0"
+license = "OFL-1.1"
+files = [
+  { url = "https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-next@{version}/files/atkinson-hyperlegible-next-latin-wght-normal.woff2", dest = "src/bbq_me/platform/static/vendor/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" },
+  { url = "https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-next@{version}/files/atkinson-hyperlegible-next-latin-wght-italic.woff2", dest = "src/bbq_me/platform/static/vendor/fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2" },
+  { url = "https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-next@{version}/LICENSE", dest = "src/bbq_me/platform/static/vendor/fonts/LICENSE-atkinson-hyperlegible-next" },
+]
+
+[[asset]]
+name = "atkinson-hyperlegible-mono"
+version = "5.3.0"
+license = "OFL-1.1"
+files = [
+  { url = "https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-mono@{version}/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2", dest = "src/bbq_me/platform/static/vendor/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2" },
+  { url = "https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-mono@{version}/LICENSE", dest = "src/bbq_me/platform/static/vendor/fonts/LICENSE-atkinson-hyperlegible-mono" },
+]
+
+# Build-time only (Tailwind plugin for build-css); not shipped in the wheel.
+[[asset]]
+name = "daisyui"
+version = "5.7.50"
+license = "MIT"
+files = [
+  { url = "https://github.com/saadeghi/daisyui/releases/download/v{version}/daisyui.mjs", dest = "tools/tailwind/daisyui.mjs" },
+  { url = "https://github.com/saadeghi/daisyui/releases/download/v{version}/daisyui-theme.mjs", dest = "tools/tailwind/daisyui-theme.mjs" },
+  { url = "https://cdn.jsdelivr.net/npm/daisyui@{version}/LICENSE", dest = "tools/tailwind/LICENSE" },
+]

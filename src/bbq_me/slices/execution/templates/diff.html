@@ -1,0 +1,15 @@
+{% if diff is none %}
+<p class="text-sm text-base-content/70">{{ _('This commit was linked before bbq-me stored diffs, and its repository is on another machine.') }}</p>
+{% elif diff.strip() %}
+{# data-format="auto": side by side when there is room and lines change; one column for new or deleted files and on phones. #}
+<div class="js-diff" data-file-list="true" data-format="auto"
+     data-comment-url="/ui/sessions/{{ session_id }}/execution/commits/{{ sha }}/comment"
+     data-commented="{{ commented }}">
+  <template>{{ diff }}</template>
+  <div class="js-diff-target"></div>
+</div>
+<p class="mt-1 text-sm text-base-content/75" data-once="line-comment-hint">{{ _('Click or focus a line number and press Enter to comment on that line.') }}</p>
+<div hx-get="/ui/sessions/{{ session_id }}/feedback/thread?prefix=exec:line:{{ sha }}:" hx-trigger="load, feedback-changed from:#live"></div>
+{% else %}
+<p class="text-sm text-base-content/70">{{ _('This commit changes no files.') }}</p>
+{% endif %}

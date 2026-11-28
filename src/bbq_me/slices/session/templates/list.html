@@ -1,0 +1,63 @@
+{% extends "platform/base.html" %}
+{% block title %}{{ _('Sessions') }} · bbq-me{% endblock %}
+{% from "platform/macros.html" import phase_badge, waiting_badge, when, repo with context %}
+{% block content %}
+<div id="live" hx-sse:connect="/ui/events?after={{ last_event_id }}" class="hidden"></div>
+<div class="grid gap-8 lg:grid-cols-3">
+  <section class="lg:col-span-2" aria-labelledby="sessions-title">
+    <h1 id="sessions-title" class="text-2xl font-semibold tracking-tight mb-4">{{ _('Sessions') }}</h1>
+    <div hx-get="/ui/sessions" hx-select="#session-cards" hx-target="this" hx-swap="outerMorph"
+         hx-trigger="session-changed from:#live, grill-changed from:#live, plan-changed from:#live" id="session-cards">
+      {% if sessions %}
+      {# Sessions that wait for the user first; the order within each group stays "recently updated". #}
+      {% set waiting = sessions | selectattr('waiting_for') | rejectattr('phase', 'eq', 'done') | list %}
+      <ul class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
+        {% for s in waiting + (sessions | reject('in', waiting) | list) %}
+        <li class="arrive">
+          <a href="/ui/sessions/{{ s.id }}" class="flex flex-col gap-1 px-4 py-3 hover:bg-base-200 focus-visible:bg-base-200 focus-visible:outline-none first:rounded-t-box last:rounded-b-box">
+            <span class="flex items-center justify-between gap-3">
+              <span class="font-medium truncate">{{ s.title }}</span>
+              <span class="flex shrink-0 items-center gap-2">
+                {# What waits for the user already names the phase; otherwise the phase. #}
+                {% if s.phase != 'done' and s.waiting_for %}{{ waiting_badge(s.waiting_for, s.waiting_by) }}{% else %}{{ phase_badge(s.phase) }}{% endif %}
+              </span>
+            </span>
+            <span class="flex flex-wrap gap-x-2 text-sm text-base-content/70">
+              <span class="font-mono">{{ repo(s.repo_path, s.branch) }}</span>
+              <span aria-hidden="true">·</span>
+              {{ when(s.updated_at) }}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="rounded-box border border-dashed border-base-300 bg-base-100 p-6">
+        <p class="font-medium">{{ _('No sessions yet') }}</p>
+        <p class="mt-1 text-sm text-base-content/75">{{ _('Ask Claude to plan a change with bbq-me; it starts a session with:') }}</p>
+        <pre class="mt-3 overflow-x-auto rounded-field bg-base-200 px-3 py-2 text-sm"><code>bbq-me session start --title "…"</code></pre>
+        <p class="mt-3 text-sm text-base-content/75">{{ _('Or create one yourself with the form.') }}</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  <aside aria-labelledby="new-session-title">
+    <form method="post" action="/ui/sessions" class="flex flex-col gap-3 rounded-box border border-base-300 bg-base-100 p-5">
+      <h2 id="new-session-title" class="font-semibold">{{ _('New session') }}</h2>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{{ _('Title') }}</span>
+        <input name="title" required maxlength="200" class="input w-full" placeholder="{{ _('e.g. Due dates for todos') }}">
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{{ _('Repository path') }}</span>
+        <input name="repo_path" required class="input w-full font-mono text-sm" value="{{ default_repo }}">
+      </label>
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="skip_grill" value="true" class="checkbox checkbox-sm">
+        {{ _('Skip the BBQing, start with the plan') }}
+      </label>
+      <button class="btn btn-primary mt-1">{{ _('Create session') }}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

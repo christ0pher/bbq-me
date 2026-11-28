@@ -1,0 +1,14 @@
+{% from "platform/macros.html" import icon with context %}
+{# The other bbq-me servers of this machine (ADR 0011): one per repository. Nothing when this is the only one. #}
+{% if servers %}
+<details class="dropdown dropdown-end order-3 ml-auto shrink-0" data-menu id="servers">
+  <summary class="btn btn-ghost btn-sm gap-1.5" title="{{ _('Other bbq-me servers on this machine') }}">
+    {{ icon('list') }}<span class="hidden sm:inline">{{ ngettext('%(num)s other repository', '%(num)s other repositories', servers | length) }}</span>
+  </summary>
+  <ul class="menu dropdown-content z-40 mt-1 w-72 rounded-box border border-base-300 bg-base-100 p-2 text-sm shadow-md">
+    {% for server in servers %}
+    <li><a href="{{ server.login }}" class="flex justify-between gap-3"><span class="truncate font-medium">{{ server.name }}</span><span class="font-mono text-xs text-base-content/70">:{{ server.port }}</span></a></li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}

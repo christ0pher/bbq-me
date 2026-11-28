@@ -1,0 +1,14 @@
+{% from "platform/macros.html" import when, icon with context %}
+{# A commit's changes in the wide dialog (base.html): the same diff, line comments and threads, with room. #}
+<header class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-base-300 py-3 pr-3 pl-4 sm:pl-5">
+  {{ icon('commit', 'size-4 text-base-content/60') }}
+  <code class="font-mono text-sm text-base-content/80">{{ commit.sha[:8] }}</code>
+  <h2 id="wide-dialog-title" class="min-w-0 flex-1 basis-64 truncate font-semibold" title="{{ commit.subject }}">{{ commit.subject }}</h2>
+  <span class="text-sm text-base-content/70">{% if step %}{{ _('Step %(n)s', n=step.position) }} · {% endif %}{{ commit.author }} · {{ when(commit.committed_at) }}</span>
+  <button type="button" class="btn btn-sm btn-ghost gap-1.5" data-close-dialog>
+    {{ icon('close', 'size-4') }} {{ _('Close') }}<kbd class="kbd kbd-xs hidden sm:inline-flex" aria-hidden="true">Esc</kbd>
+  </button>
+</header>
+<div class="min-h-0 flex-1 overflow-auto px-4 py-4 sm:px-5" data-wide-commit="{{ commit.sha }}">
+  {% include "execution/diff.html" %}
+</div>

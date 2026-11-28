@@ -1,0 +1,56 @@
+{% from "platform/macros.html" import when, icon with context %}
+{% if threads %}
+<ul class="flex flex-col gap-3 {{ 'mt-3' if compact }}">
+  {% for t in threads %}
+  {% set resolved = t.root.resolved_at %}
+  <li class="arrive rounded-box border border-base-300 bg-base-100 {{ 'opacity-70' if resolved }}">
+    {# In a narrow place (the margin of the ADR) the button wraps below the comment. #}
+    <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 p-3">
+      <div class="min-w-0 flex-1 basis-48">
+        {% if not compact %}
+        {# Where the comment is: one click goes there (tab + element). #}
+        {% set p = t.root.target.split(':') %}
+        {# (tab, element, the view to load first: the execution shows one step at a time) #}
+        {% set goto = {'adr': ('adr', '', ''), 'plan': ('plan', '', '')}.get(t.root.target)
+             or (('adr', '.doc-row:has([data-marker="' ~ p[2] ~ ':' ~ p[3] ~ '"])', '') if p[0] == 'adr' and p[1] == 'line')
+             or (('plan', '#region-plan li[data-key="' ~ p[2] ~ '"]', '') if p[0] == 'plan' and p[1] == 'step')
+             or (('execution', '#exec-step-' ~ p[2], p[2]) if p[0] == 'exec' and p[1] == 'step')
+             or (('execution', 'label[for="commit-' ~ p[2] ~ '"]', 'commit:' ~ p[2]) if p[0] == 'exec' and p[1] in ('commit', 'line'))
+             or None %}
+        {% if goto and link_targets %}
+        <a href="#{{ goto[0] }}" class="mb-1 inline-flex items-center gap-1 text-sm font-medium text-base-content/80 hover:text-primary hover:underline"
+           data-goto-tab="{{ goto[0] }}" data-goto="{{ goto[1] }}"
+           {% if goto[2] %}data-goto-load="/ui/sessions/{{ session_id }}/execution?focus={{ goto[2] }}" data-goto-target="#region-execution"{% endif %}>{{ t.root.label | inline }}{{ icon('arrow', 'size-3.5') }}</a>
+        {% else %}
+        <p class="mb-1 text-sm font-medium text-base-content/75">{{ t.root.label | inline }}</p>
+        {% endif %}
+        {% endif %}
+        {% if t.root.quote and quote is not false and t.root.target.startswith('adr') %}
+        <p class="mb-1 text-sm text-base-content/70">{{ _('About the earlier text:') }}</p>
+        <div class="prose mb-2 max-h-40 max-w-none overflow-auto rounded-field bg-base-200 px-3 py-2 text-base-content/80">{{ t.root.quote | markdown }}</div>
+        {% elif t.root.quote and quote is not false %}<pre class="mb-2 overflow-x-auto rounded-field bg-base-200 px-2 py-1 font-mono text-sm">{{ t.root.quote }}</pre>{% endif %}
+        <div class="prose max-w-none">{{ t.root.body | markdown }}</div>
+        <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-base-content/70">
+          <span>{{ person_name(t.root.author_name) if t.root.author_name and t.root.author_name != me else _('You') }} · {{ when(t.root.created_at) }}</span>
+          {% if t.root.read_at %}<span class="flex items-center gap-1" title="{{ t.root.read_at }}">{{ icon('check', 'size-3') }}{{ _('seen by the agent') }}</span>
+          {% else %}<span>{{ _('not read yet') }}</span>{% endif %}
+          {% if resolved %}<span class="font-medium">· {{ _('resolved') }}</span>{% endif %}
+        </p>
+      </div>
+      <form class="ml-auto" hx-post="/ui/sessions/{{ session_id }}/feedback/{{ t.root.id }}/resolve" hx-swap="none">
+        <input type="hidden" name="resolved" value="{{ 'false' if resolved else 'true' }}">
+        <button class="btn btn-ghost btn-sm" title="{{ _('Reopen: the agent sees it as open again') if resolved else _('Resolve: mark it as handled; the agent stops listing it') }}">
+          {{ _('Reopen') if resolved else _('Resolve') }}
+        </button>
+      </form>
+    </div>
+    {% for r in t.replies %}
+    <div class="border-t border-base-300 bg-base-200/60 px-3 py-2.5 last:rounded-b-box">
+      <p class="mb-1 text-sm font-medium text-base-content/75">{{ _('Agent') }} · {{ when(r.created_at) }}</p>
+      <div class="prose max-w-none">{{ r.body | markdown }}</div>
+    </div>
+    {% endfor %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}

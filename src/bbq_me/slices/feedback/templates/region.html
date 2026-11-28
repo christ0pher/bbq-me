@@ -1,0 +1,12 @@
+{% from "platform/macros.html" import icon with context %}
+<div class="flex flex-col gap-4">
+  {% if threads %}
+  {% set link_targets = true %}
+  <div class="max-w-3xl">{% include "feedback/thread.html" %}</div>
+  {% else %}
+  <div class="rounded-box border border-dashed border-base-300 p-6 text-sm text-base-content/75 max-w-xl">
+    <p class="font-medium text-base-content">{{ _('No comments yet') }}</p>
+    <p class="mt-1">{{ _('Comment on the decision record, a plan step, a commit or a single diff line. The agent reads every comment and replies here.') }}</p>
+  </div>
+  {% endif %}
+</div>

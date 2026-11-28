@@ -1,0 +1,364 @@
+{% from "platform/macros.html" import when, icon, next_part, not_yet, agent_at_work with context %}
+{% set rev = view.revision %}
+{% set sid = session_id %}
+{% if rev is none %}
+{% if view.plan.phase == 'grill' %}
+{{ not_yet(_('The plan follows once the BBQing is done.'), 'grill') }}
+{% else %}
+{{ agent_at_work(_('The agent is writing the plan…'), _('It appears here as soon as it is ready. You can then reorder, skip and comment on its steps, and approve it.')) }}
+{% endif %}
+{% else %}
+{% set editable = view.editable %}
+{% set problem_steps = view.problems | map(attribute='step') | list %}
+{% set kept = rev.steps | rejectattr('skipped') | list %}
+{% set skipped_count = rev.steps | length - kept | length %}
+{% set change_class = {'new': 'badge-success', 'modify': 'badge-info', 'delete': 'badge-error', 'rename': 'badge-warning'} %}
+{% set change_name = {'new': _('new'), 'modify': _('modify'), 'delete': _('delete'), 'rename': _('rename')} %}
+{% set estimate = view.complexity %}
+{% set flagged = estimate.flagged() %}
+{# One reason a step or the plan is harder to review, in words. #}
+{% macro signal_text(sig) -%}
+{%- if sig.kind == 'files' -%}{{ ngettext('%(num)s file', '%(num)s files', sig.value) }}
+{%- elif sig.kind == 'lines' -%}{{ _('about %(n)s changed lines', n=sig.value) }}
+{%- elif sig.kind == 'effort' -%}{{ _('large effort') }}
+{%- elif sig.kind == 'risk' -%}{{ _('high risk') if sig.value > 1 else _('medium risk') }}
+{%- elif sig.kind == 'removes' -%}{{ ngettext('deletes or renames %(num)s file', 'deletes or renames %(num)s files', sig.value) }}
+{%- elif sig.kind == 'spread' -%}{{ _('spread over %(n)s directories', n=sig.value) }}
+{%- elif sig.kind == 'dependents' -%}{{ _('%(n)s later steps build on it', n=sig.value) }}
+{%- elif sig.kind == 'steps' -%}{{ ngettext('%(num)s step', '%(num)s steps', sig.value) }}
+{%- endif -%}
+{%- endmacro %}
+{% macro signals_text(signals) -%}
+{% for sig in signals %}{{ signal_text(sig) }}{{ ', ' if not loop.last }}{% endfor %}
+{%- endmacro %}
+<div class="flex flex-col gap-5 {{ 'plan-frozen' if rev.approved_at }}">
+  {# --- the plan's own bar: what it is, how to look at it, what to do with it. Sticky under the
+       top bar, like the question bar of the BBQing. --------------------------------------- #}
+  <nav class="sticky top-(--bar-h) z-[2] -mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 bg-base-100/95 py-2.5 backdrop-blur-sm"
+       aria-label="{{ _('Plan') }}">
+    <div class="min-w-0 flex-1">
+      <h2 class="truncate font-semibold" title="{{ rev.title }}">{{ rev.title | inline }}</h2>
+      <p class="truncate text-sm text-base-content/75">
+        {% if view.revisions | length < 2 %}{{ _('Revision') }} {{ rev.number }} · {{ _('by the agent') if rev.source == 'agent' else _('by you') }} · {% endif %}{{ when(rev.created_at) }}
+        · {{ ngettext('%(num)s step', '%(num)s steps', rev.steps | length) }} · {{ ngettext('%(num)s file', '%(num)s files', files | length) }}
+      </p>
+    </div>
+    {# Steps or graph: the choice lives on the tab panel (outside the live-refreshed region). #}
+    <div class="join" role="group" aria-label="{{ _('Show the plan as') }}">
+      <button type="button" class="btn btn-sm join-item gap-1.5" data-view-switch="steps">{{ icon('list', 'size-4') }}{{ _('Steps') }}</button>
+      <button type="button" class="btn btn-sm join-item gap-1.5" data-view-switch="graph">{{ icon('graph', 'size-4') }}{{ _('Graph') }}</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% if view.revisions | length > 1 %}
+      <select class="select select-sm w-auto" name="revision" aria-label="{{ _('Show revision') }}"
+              hx-get="/ui/sessions/{{ sid }}/plan" hx-target="#region-plan" hx-swap="innerMorph" hx-trigger="change">
+        {% for r in view.revisions | reverse %}
+        <option value="{{ r.number }}" {{ 'selected' if r.number == rev.number }}>
+          {{ _('Revision') }} {{ r.number }} · {{ _('agent') if r.source == 'agent' else _('you') }}{{ (' · ' ~ _('approved')) if r.approved_at }}
+        </option>
+        {% endfor %}
+      </select>
+      {% endif %}
+      <button class="btn btn-sm btn-ghost gap-1.5" data-open-dialog="/ui/sessions/{{ sid }}/feedback/new?target=plan&label={{ rev.title | urlencode }}">
+        {{ icon('comment') }} {{ _('Comment') }}
+      </button>
+      {% if editable and not rev.approved_at %}
+      <button class="btn btn-sm btn-primary" popovertarget="approve-confirm" {{ 'disabled' if view.problems }}>
+        {{ icon('check') }} {{ _('Approve') }}
+      </button>
+      {% endif %}
+    </div>
+  </nav>
+  {% if rev.approved_at %}
+  {{ next_part('execution', _('Revision %(n)s approved; the plan is frozen.', n=rev.number)) }}
+  {% endif %}
+  <div id="plan-error" class="empty:hidden"></div>
+
+  {% if editable and not rev.approved_at and not view.problems %}
+  {# The one irreversible step: say what it freezes before it happens. #}
+  <div id="approve-confirm" popover class="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-box border border-base-300 bg-base-100 p-5 text-base-content shadow-lg backdrop:bg-base-content/20">
+    <h3 class="font-semibold">{{ _('Approve revision %(n)s?', n=rev.number) }}</h3>
+    <p class="mt-2 text-sm text-base-content/80">
+      {{ ngettext('%(num)s step will be executed', '%(num)s steps will be executed', kept | length) }}{% if skipped_count %}, {{ ngettext('%(num)s skipped', '%(num)s skipped', skipped_count) }}{% endif %}.
+      {{ _('The plan is frozen afterwards and the agent starts working on step 1.') }}
+      {% if gates %}
+      {% set gate_numbers %}{% for g in gates %}{{ positions[g.key] }}{{ ', ' if not loop.last }}{% endfor %}{% endset %}
+      {{ ngettext('It pauses for your review after step %(steps)s.', 'It pauses for your review after steps %(steps)s.', gates | length, steps=gate_numbers | trim) }}
+      {% endif %}
+    </p>
+    <form class="mt-4 flex justify-end gap-2" hx-post="/ui/sessions/{{ sid }}/plan/approve" hx-target="#region-plan" hx-swap="innerMorph"
+          hx-status:409="target:#plan-error swap:innerHTML">
+      <input type="hidden" name="revision" value="{{ rev.number }}">
+      <button type="button" class="btn btn-sm btn-ghost" popovertarget="approve-confirm" popovertargetaction="hide">{{ _('Not yet') }}</button>
+      <button class="btn btn-sm btn-primary" autofocus>{{ icon('lock') }} {{ _('Approve and freeze') }}</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if rev.approved_at %}
+  {% elif view.latest and rev.number != view.latest.number %}
+  <div class="flex flex-wrap items-center justify-between gap-3 rounded-box bg-warning/15 px-4 py-3 text-sm" role="status">
+    <span>{{ _('You are looking at an older revision; changes here are not possible.') }}</span>
+    <button class="btn btn-sm" hx-get="/ui/sessions/{{ sid }}/plan" hx-target="#region-plan" hx-swap="innerMorph">{{ _('Show the latest') }}</button>
+  </div>
+  {% endif %}
+
+  {% if view.problems %}
+  <div role="alert" class="flex flex-col gap-3 rounded-box border border-error/40 bg-error/5 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+    <div class="text-sm">
+      <p class="font-semibold text-error">{{ _('This order breaks dependencies, so the plan cannot be approved yet:') }}</p>
+      <ul class="mt-1 list-disc pl-5">
+        {% for p in view.problems %}
+        <li>
+          {% if p.kind == 'order' %}
+          {{ _('“%(a)s” comes before “%(b)s”, which it needs.', a=titles[p.step], b=titles[p.depends_on]) }}
+          {% else %}
+          {{ _('“%(a)s” needs “%(b)s”, which is skipped.', a=titles[p.step], b=titles[p.depends_on]) }}
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% if suggested_order and editable %}
+    <form hx-post="/ui/sessions/{{ sid }}/plan/order" hx-target="#region-plan" hx-swap="innerMorph" class="shrink-0">
+      {% for key in suggested_order %}<input type="hidden" name="order" value="{{ key }}">{% endfor %}
+      <button class="btn btn-sm gap-1.5">{{ icon('sort') }} {{ _('Fix the order') }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {# --- the estimate: what will be hard to review, before it is built (ADR 0008) ---------- #}
+  {% set plan_signals = estimate.signals | selectattr('kind', 'in', ['steps', 'files', 'lines']) | list if estimate.level != 'ok' else [] %}
+  {% if not rev.approved_at and (plan_signals or flagged) %}
+  {% set gate_keys = gates | map(attribute='key') | list %}
+  {% set ungated = flagged | reject('in', gate_keys) | list %}
+  <div role="status" id="plan-complexity" class="flex flex-col gap-3 rounded-box border border-warning/60 bg-warning/10 px-4 py-3 text-sm sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex min-w-0 flex-col gap-2">
+      {% if plan_signals %}
+      <p class="text-pretty">
+        <span class="font-semibold">{{ _('A lot to review at once') if estimate.level == 'heavy' else _('Review this plan carefully') }}:</span>
+        {{ signals_text(plan_signals) }}.
+        {% if estimate.level == 'heavy' %}{{ _('Consider asking the agent to split it into smaller plans.') }}{% endif %}
+      </p>
+      {% endif %}
+      {% if flagged %}
+      <div>
+        <p class="font-semibold">{{ ngettext('%(num)s step needs a careful review:', '%(num)s steps need a careful review:', flagged | length) }}</p>
+        <ul class="mt-1 flex flex-col gap-0.5">
+          {% for key in flagged %}
+          <li class="text-pretty">
+            <a href="#step-{{ node_id(key) }}" data-step-link="{{ node_id(key) }}" class="link link-hover font-medium">{{ positions[key] }}. {{ titles[key] | inline }}</a>
+            <span class="text-base-content/80">· {{ signals_text(estimate.steps[key].signals) }}</span>
+            {% if key in gate_keys %}<span class="whitespace-nowrap font-medium text-accent">· {{ _('you review it before the agent goes on') }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+    {% if editable and ungated %}
+    <form hx-post="/ui/sessions/{{ sid }}/plan/gates" hx-target="#region-plan" hx-swap="innerMorph" hx-status:409="target:#plan-error swap:innerHTML" class="shrink-0">
+      {% for key in ungated %}<input type="hidden" name="key" value="{{ key }}">{% endfor %}
+      <button class="btn btn-sm gap-1.5" title="{{ _('The agent stops after each of these steps until you have looked at it') }}">
+        {{ icon('pause') }} {{ _('Pause for a review after step %(n)s', n=positions[ungated[0]]) if ungated | length == 1 else _('Pause for a review after each') }}
+      </button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if view.changes and not view.changes.empty %}
+  {% set c = view.changes %}
+  <details class="group rounded-box border border-base-300">
+    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-base-200 rounded-box">
+      <span><span class="font-medium">{{ _('What changed since revision %(n)s', n=c.old) }}:</span> {{ c.summary() }}
+        {% if rev.note and rev.source == 'agent' %}<span class="text-base-content/70">— {{ rev.note | inline }}</span>{% endif %}</span>
+      <span class="transition-transform group-open:rotate-180">{{ icon('down') }}</span>
+    </summary>
+    <ul class="flex flex-col gap-1.5 border-t border-base-300 px-4 py-3 text-sm">
+      {% for k in c.added %}<li><span class="font-mono text-success">+</span> {{ c.titles[k] }}</li>{% endfor %}
+      {% for k in c.removed %}<li><span class="font-mono text-error">−</span> <s>{{ c.titles[k] }}</s></li>{% endfor %}
+      {% for k, a, b in c.moved %}<li><span class="font-mono text-info">↕</span> {{ c.titles[k] }}: {{ _('step %(a)s → %(b)s', a=a, b=b) }}</li>{% endfor %}
+      {% for k, fields in c.edited %}<li><span class="font-mono text-warning">✎</span> {{ c.titles[k] }} <span class="text-base-content/70">({{ fields | join(', ') }})</span></li>{% endfor %}
+      {% for k in c.skipped %}<li><span class="font-mono text-base-content/60">⊘</span> {{ c.titles[k] }} {{ _('skipped') }}</li>{% endfor %}
+      {% for k in c.unskipped %}<li><span class="font-mono text-base-content/60">↺</span> {{ c.titles[k] }} {{ _('back in') }}</li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
+  {% if rev.overview %}
+  <div class="prose max-w-prose">{{ rev.overview | markdown }}</div>
+  {% endif %}
+
+  {# --- steps: one open at a time, the same cards as the questions ----------------------- #}
+  <form class="plan-view-steps {{ 'js-sortable' if editable }}" hx-post="/ui/sessions/{{ sid }}/plan/order"
+        hx-trigger="end" hx-target="#region-plan" hx-swap="innerMorph" hx-status:409="target:#plan-error swap:innerHTML">
+    {% if editable %}
+    <p class="mb-2 max-w-prose text-sm text-base-content/75">{{ _('Reorder: drag a step by its handle, or use ↑ ↓ on the handle.') }}</p>
+    {% endif %}
+    <ol data-list-keys class="js-sortable-items flex flex-col gap-2">
+      {% for s in rev.steps %}
+      {% set node = node_id(s.key) %}
+      {% set number = loop.index %}
+      {% set comments = view.comment_counts.get(s.key, 0) %}
+      {% set problem = s.key in problem_steps %}
+      {% set cx = estimate.steps[s.key] %}
+      {% set gated = s.gate and not s.skipped %}
+      <li id="step-{{ node }}" data-key="{{ s.key }}" class="scroll-mt-32 rounded-box transition-shadow">
+        <input type="hidden" name="order" value="{{ s.key }}">
+        <details name="plan-step" data-keep-open
+                 class="group rounded-box border bg-base-100 transition-colors {{ 'border-error/50 bg-error/5' if problem else 'border-base-300' }} open:border-primary/60 open:shadow-md {{ 'text-base-content/60' if s.skipped }}">
+          <summary data-list-toggle aria-label="{{ number }}. {{ s.title }}"
+                   class="flex cursor-pointer list-none items-start gap-3 rounded-box px-4 py-3 hover:bg-base-200/60 group-open:hover:bg-transparent">
+            {% if editable %}
+            <button type="button" class="js-drag btn btn-ghost btn-sm btn-square -my-0.5 -ml-2 cursor-grab text-base-content/70 hover:text-base-content"
+                    aria-label="{{ _('Move step %(n)s: %(title)s', n=number, title=s.title) }}" title="{{ _('Drag, or use ↑ ↓') }}">{{ icon('grip') }}</button>
+            {% endif %}
+            <span class="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border text-sm {{ 'border-error text-error font-semibold' if problem else 'border-base-300 text-base-content/70 group-open:border-primary group-open:text-primary group-open:font-semibold' }}" aria-hidden="true">{{ number }}</span>
+            <span class="flex-1 min-w-0">
+              <span class="block font-semibold text-pretty group-open:text-xl group-open:leading-snug {{ 'line-through' if s.skipped }}">{{ s.title | inline }}</span>
+              {% if s.summary %}<span class="mt-0.5 block line-clamp-2 text-base-content/75 group-open:hidden">{{ s.summary.splitlines()[0] | inline }}</span>{% endif %}
+              <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-base-content/70">
+                {% if s.skipped %}<span class="font-medium">{{ _('skipped') }}</span>{% endif %}
+                {% if problem %}<span class="font-medium text-error">{{ _('order problem') }}</span>{% endif %}
+                {% if s.risk in ('medium', 'high') %}
+                <span class="flex items-center gap-1 font-medium"><span class="size-1.5 rounded-full {{ 'bg-warning' if s.risk == 'medium' else 'bg-error' }}"></span>{{ _('medium risk') if s.risk == 'medium' else _('high risk') }}</span>
+                {% endif %}
+                {% if cx.beyond_risk %}
+                <span class="flex items-center gap-1 font-medium" title="{{ signals_text(cx.signals) }}"><span class="size-1.5 rounded-full bg-warning"></span>{{ _('complex') if cx.level == 'heavy' else _('review carefully') }}</span>
+                {% endif %}
+                {% if s.effort %}<span title="{{ _('Effort') }}">{{ _('effort') }} {{ s.effort }}</span>{% endif %}
+                {% if s.depends %}<span class="group-open:hidden">{{ _('after') }} {% for d in s.depends %}{{ positions[d] }}{{ ', ' if not loop.last }}{% endfor %}</span>{% endif %}
+                {% if s.impacts %}<span class="group-open:hidden">{{ ngettext('%(num)s file', '%(num)s files', s.impacts | length) }}</span>{% endif %}
+                {% if comments %}<span class="flex items-center gap-1 font-medium text-accent" title="{{ _('Open comments') }}">{{ icon('comment', 'size-3') }}{{ comments }}</span>{% endif %}
+              </span>
+            </span>
+          </summary>
+          <div class="flex flex-col gap-4 px-4 pb-4 sm:pl-15">
+              {% if s.summary %}<div class="prose max-w-prose">{{ s.summary | markdown }}</div>{% endif %}
+              {% if cx.beyond_risk %}
+              <p class="flex items-start gap-2 rounded-field bg-warning/10 px-3 py-2 text-sm text-pretty">
+                {{ icon('info', 'size-4 mt-0.5') }}
+                <span><span class="font-semibold">{{ _('Complex step') if cx.level == 'heavy' else _('Review carefully') }}:</span>
+                  {{ signals_text(cx.signals) }}.
+                  {% if cx.level == 'heavy' and not rev.approved_at and not gated %}{{ _('Ask the agent to split it, or pause for a review after it.') }}{% endif %}</span>
+              </p>
+              {% endif %}
+
+              {% set needed_by = dependents.get(s.key, []) %}
+              {% if s.depends or needed_by %}
+              <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                {% if s.depends %}
+                <dt class="text-base-content/70">{{ _('Needs') }}</dt>
+                <dd class="flex flex-wrap gap-x-3">
+                  {% for d in s.depends %}<a href="#step-{{ node_id(d) }}" class="link link-hover {{ 'text-error' if positions[d] > number }}" data-step-link="{{ node_id(d) }}">{{ positions[d] }}. {{ titles[d] | inline }}</a>{% endfor %}
+                </dd>
+                {% endif %}
+                {% if needed_by %}
+                <dt class="text-base-content/70">{{ _('Needed by') }}</dt>
+                <dd class="flex flex-wrap gap-x-3">
+                  {% for n in needed_by %}<a href="#step-{{ node_id(n) }}" class="link link-hover" data-step-link="{{ node_id(n) }}">{{ positions[n] }}. {{ titles[n] | inline }}</a>{% endfor %}
+                </dd>
+                {% endif %}
+              </dl>
+              {% endif %}
+
+              <div role="tablist" class="tabs tabs-border">
+                {% if s.impacts %}
+                <input type="radio" name="tabs-{{ node }}" role="tab" class="tab" aria-label="{{ _('Impact') }}" checked>
+                <div role="tabpanel" class="tab-content pt-3">
+                  <ul class="flex flex-col gap-2 text-sm">
+                    {% for i in s.impacts %}
+                    <li class="grid grid-cols-[4.5rem_1fr] gap-x-3 sm:grid-cols-[4.5rem_minmax(0,16rem)_1fr]">
+                      <span class="badge badge-sm badge-soft {{ change_class[i.change] }} w-fit">{{ change_name[i.change] }}</span>
+                      <code class="font-mono text-sm break-all pt-0.5">{{ i.path }}</code>
+                      <span class="col-start-2 sm:col-start-auto text-base-content/80">{{ i.description | inline }}</span>
+                    </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+                {% endif %}
+                {% for sec in s.sections if sec.name | lower not in ('changes', 'impact', 'impacts', 'expected changes') %}
+                <input type="radio" name="tabs-{{ node }}" role="tab" class="tab" aria-label="{{ sec.name }}" {{ 'checked' if loop.first and not s.impacts }}>
+                <div role="tabpanel" class="tab-content pt-3">
+                  <div class="prose max-w-none">{{ sec.body | markdown }}</div>
+                </div>
+                {% endfor %}
+                <input type="radio" name="tabs-{{ node }}" role="tab" class="tab" aria-label="{{ _('Comments') }}{{ ' (%d)' % comments if comments }}"
+                       {{ 'checked' if not s.impacts and not s.sections }}>
+                <div role="tabpanel" class="tab-content pt-3">
+                  <div hx-get="/ui/sessions/{{ sid }}/feedback/thread?target=plan:step:{{ s.key }}" hx-trigger="load, feedback-changed from:#live"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-1 pb-1">
+                {% if editable %}
+                <span class="js-edit-only mr-auto flex gap-1">
+                  <button type="button" class="btn btn-sm btn-ghost gap-1" data-move="up" {{ 'disabled' if loop.first }}>{{ icon('up', 'size-3.5') }} {{ _('Earlier') }}</button>
+                  <button type="button" class="btn btn-sm btn-ghost gap-1" data-move="down" {{ 'disabled' if loop.last }}>{{ icon('down', 'size-3.5') }} {{ _('Later') }}</button>
+                </span>
+                <button type="button" class="js-edit-only btn btn-sm btn-ghost gap-1"
+                        hx-post="/ui/sessions/{{ sid }}/plan/steps/{{ s.key }}/skip" hx-vals='{"skipped": "{{ 'false' if s.skipped else 'true' }}"}'
+                        hx-target="#region-plan" hx-swap="innerMorph">
+                  {{ icon('undo' if s.skipped else 'skip', 'size-3.5') }} {{ _('Include again') if s.skipped else _('Skip this step') }}
+                </button>
+                {% if not s.skipped %}
+                <button type="button" class="js-edit-only btn btn-sm btn-ghost gap-1" data-hotkey="g"
+                        hx-post="/ui/sessions/{{ sid }}/plan/steps/{{ s.key }}/gate" hx-vals='{"gate": "{{ 'false' if gated else 'true' }}"}'
+                        hx-target="#region-plan" hx-swap="innerMorph" hx-status:409="target:#plan-error swap:innerHTML">
+                  {{ icon('pause', 'size-3.5') }} {{ _('Remove the review pause') if gated else _('Pause for a review after it') }} <kbd class="kbd kbd-sm">G</kbd>
+                </button>
+                {% endif %}
+                {% endif %}
+                <button type="button" class="btn btn-sm btn-ghost gap-1"
+                        data-open-dialog="/ui/sessions/{{ sid }}/feedback/new?target=plan:step:{{ s.key }}&label={{ ('%d. %s' % (number, s.title)) | urlencode }}">
+                  {{ icon('comment', 'size-3.5') }} {{ _('Comment on this step') }}
+                </button>
+              </div>
+            </div>
+        </details>
+        {% if gated %}
+        {# The gate sits where it happens: between this step and the next. Copper: you are needed here. #}
+        <p class="arrive flex items-center gap-2.5 px-1 pt-2 text-sm text-accent" data-gate="{{ s.key }}">
+          <span class="h-px flex-1 bg-accent/35" aria-hidden="true"></span>
+          <span class="flex items-center gap-1.5 font-medium">{{ icon('pause', 'size-3.5') }}{{ _('The agent pauses here for your review') }}</span>
+          <span class="h-px flex-1 bg-accent/35" aria-hidden="true"></span>
+        </p>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </form>
+
+  {# --- the same plan as a dependency graph, with what it touches ------------------------ #}
+  <div class="plan-view-graph flex flex-col gap-6">
+    <section aria-labelledby="deps-title" class="flex flex-col gap-2">
+      <h3 id="deps-title" class="sr-only">{{ _('Dependencies') }}</h3>
+      <div class="rounded-box border border-base-300 p-4">
+        <pre class="js-mermaid flex justify-center" aria-label="{{ _('Dependency graph of the steps') }}">{{ mermaid }}</pre>
+      </div>
+      <p class="text-sm text-base-content/75">{{ _('Arrows point from a step to the steps that need it. Click a box to open its step; red marks an order problem, dashed a skipped step.') }}{% if gates %} {{ _('After a copper box the agent pauses for your review.') }}{% endif %}</p>
+    </section>
+    {% if files %}
+    <section aria-labelledby="files-title" class="flex flex-col gap-2">
+      <h3 id="files-title" class="text-sm font-semibold">{{ _('Expected impact on the codebase') }}</h3>
+      <ul class="flex flex-col divide-y divide-base-300 rounded-box border border-base-300 text-sm">
+        {% for path, touches in files %}
+        <li class="flex items-start justify-between gap-3 px-3 py-1.5">
+          <code class="font-mono text-sm break-all pt-0.5">{{ path }}</code>
+          <span class="flex shrink-0 flex-wrap justify-end gap-1">
+            {% for number, key, change in touches %}
+            <a href="#step-{{ node_id(key) }}" data-step-link="{{ node_id(key) }}"
+               class="badge badge-sm badge-soft {{ change_class[change] }} whitespace-nowrap hover:underline"
+               title="{{ titles[key] }}">{{ change_name[change] }} · {{ _('step %(n)s', n=number) }}</a>
+            {% endfor %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endif %}

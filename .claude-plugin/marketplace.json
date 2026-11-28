@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "bbq-me",
+  "description": "Plan implementations together with the user in a live web UI: grill, plan, execute.",
+  "owner": {
+    "name": "Christopher Lege"
+  },
+  "plugins": [
+    {
+      "name": "bbq-me",
+      "description": "Skills that drive bbq-me: grill the user through the web UI, write an ADR, submit a plan the user reorders and approves, and report the execution commit by commit.",
+      "source": "./plugin",
+      "category": "development",
+      "homepage": "https://github.com/christ0pher/bbq-me"
+    }
+  ]
+}

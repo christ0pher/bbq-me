@@ -1,0 +1,60 @@
+name: Release guardrail
+
+# Everyday work is checked locally (`devenv test` before every push to
+# `development`, CLAUDE.md). CI only guards what becomes a release (ADR 0014):
+# pull requests into `main`, and version tags.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # The job names are the status checks `main` requires (.github/rulesets/main.json).
+  check:
+    name: devenv test # lint, contracts, vendor, i18n, tests on SQLite + Postgres, browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # a tag is checked against the history of main
+      - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
+      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: devenv
+      - name: Install devenv
+        run: nix profile install github:cachix/devenv/v2.1.2
+      - name: devenv test
+        env:
+          BBQ_ME_REQUIRE_POSTGRES: "1"
+        run: devenv test
+      - name: Built CSS is up to date
+        run: |
+          devenv shell -- build-css
+          git diff --exit-code -- src/bbq_me/platform/static/app.css
+      - name: Browser tests
+        run: devenv shell -- uv run pytest -m e2e
+      - name: The tag is on main and names the version
+        if: github.ref_type == 'tag'
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          test "v$(devenv shell -- uv run bbq-me version | tail -1)" = "$GITHUB_REF_NAME"
+
+  flake:
+    name: nix flake check # the flake builds (uv2nix) and the package runs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
+      - name: nix flake check
+        run: nix flake check --print-build-logs
+      - name: Package runs
+        run: nix run . -- version

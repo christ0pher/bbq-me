@@ -1,0 +1,6 @@
+# Vendored files are verified byte for byte against vendor.lock.toml.
+src/bbq_me/platform/static/vendor/** -text
+tools/tailwind/** -text
+# Compiled artefacts
+*.mo binary
+src/bbq_me/platform/static/app.css -diff
