@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="bbq-me: think a feature through with your coding agent before it writes a line of code">
+  <!-- The README's banner (light). Colours from platform/styles/app.css; flame path from Lucide (ISC). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdf9f4"/>
+      <stop offset="1" stop-color="#f6ecdf"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d9c3a8" stop-opacity=".9"/>
+      <stop offset=".3" stop-color="#d9c3a8" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#d9c3a8" stop-opacity="0"/>
+      <stop offset="1" stop-color="#d9c3a8" stop-opacity=".9"/>
+    </linearGradient>
+    <clipPath id="card"><rect width="1200" height="320" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1200" height="320" fill="url(#bg)"/>
+    <path d="M0 40h1200" stroke="url(#fade)" stroke-width="2"/><path d="M0 66h1200" stroke="url(#fade)" stroke-width="2"/><path d="M0 92h1200" stroke="url(#fade)" stroke-width="2"/><path d="M0 118h1200" stroke="url(#fade)" stroke-width="2"/><path d="M0 144h1200" stroke="url(#fade)" stroke-width="2"/><path d="M0 170h1200" stroke="url(#fade)" stroke-width="2"/><path d="M0 196h1200" stroke="url(#fade)" stroke-width="2"/><path d="M0 222h1200" stroke="url(#fade)" stroke-width="2"/><path d="M0 248h1200" stroke="url(#fade)" stroke-width="2"/><path d="M0 274h1200" stroke="url(#fade)" stroke-width="2"/>
+    <circle cx="70" cy="238" r="5" fill="#b45000" opacity="0.55"/><circle cx="150" cy="128" r="3" fill="#b45000" opacity="0.4"/><circle cx="214" cy="150" r="4" fill="#b45000" opacity="0.3"/><circle cx="262" cy="82" r="2.5" fill="#b45000" opacity="0.35"/><circle cx="318" cy="176" r="3" fill="#b45000" opacity="0.22"/><circle cx="1104" cy="96" r="5" fill="#b45000" opacity="0.55"/><circle cx="1128" cy="238" r="3" fill="#b45000" opacity="0.4"/><circle cx="988" cy="70" r="4" fill="#b45000" opacity="0.3"/><circle cx="960" cy="150" r="2.5" fill="#b45000" opacity="0.35"/><circle cx="884" cy="132" r="3" fill="#b45000" opacity="0.22"/>
+  </g>
+  <g transform="translate(564 40)">
+    <rect width="72" height="72" rx="17" fill="#b45000"/>
+    <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(15.75 6.75) scale(1.6875)">
+      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+    </g>
+    <g stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".9">
+      <path d="M18 52.5h36"/>
+      <path d="M22.5 60h27"/>
+    </g>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif" text-anchor="middle">
+    <text x="600" y="196" font-size="72" font-weight="800" letter-spacing="-2" fill="#252c35">bbq-me</text>
+    <text x="600" y="244" font-size="25" font-weight="600" fill="#252c35">Think a feature through with your coding agent before it writes a line of code.</text>
+    <text x="600" y="280" font-size="20" fill="#566170">Questions, decisions, plan and execution in a live web UI next to your terminal.</text>
+  </g>
+</svg>
