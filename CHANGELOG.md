@@ -8,6 +8,20 @@ and the formats). Each feature names the decision behind it in [docs/adr](docs/a
 
 ## [Unreleased]
 
+### Security
+
+Found by the code scanning of the repository. All of it needs the server's token, which only
+the user and their agent have, so this hardens bbq-me; nobody else could reach it.
+
+- **A long line no longer stalls the server**: questions and plans were taken apart with
+  patterns that needed minutes for one line of a few thousand spaces, and the server answered
+  nobody meanwhile. The parsers now take time in proportion to the text.
+- **The ADR lies in the repository**: `grill done --adr` and `grill revise --adr` refuse a
+  path that leads out of it (`../`, an absolute path, a link). The text is stored and shown,
+  and with a shared session to the team.
+- **Login**: `next` only leads to a page of this server, and a token with letters outside
+  ASCII is refused like any wrong token instead of failing with an error.
+
 ## [0.1.0] - 2026-11-29
 
 The first release: everything below is new. It is a signed tag in the repository; nothing is

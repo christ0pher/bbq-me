@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator, Callable, Coroutine, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
@@ -50,15 +51,30 @@ def get_platform(request: Request) -> Platform:
 # --- auth -----------------------------------------------------------------
 
 
-def _token_ok(platform: Platform, candidate: str | None) -> bool:
-    return candidate is not None and hmac.compare_digest(candidate, platform.token)
+def token_ok(platform: Platform, candidate: str | None) -> bool:
+    """In constant time, and as bytes: `compare_digest` refuses text that is not ASCII."""
+    return candidate is not None and hmac.compare_digest(candidate.encode(), platform.token.encode())
+
+
+def local_path(target: str, default: str) -> str:
+    """Where a link or form may send the browser next: a path on this server, else `default`.
+
+    Browsers read `//host`, `///host` and `/\\host` as another site, and drop tabs and line
+    breaks first (`urlsplit` does the same, so `/<tab>/host` shows its host here)."""
+    if not target.startswith("/") or target.startswith("//") or "\\" in target:
+        return default
+    try:
+        parts = urlsplit(target)
+    except ValueError:  # e.g. a broken IPv6 host
+        return default
+    return default if parts.scheme or parts.netloc else target
 
 
 def require_api_token(request: Request) -> None:
     """Dependency for /api: `Authorization: Bearer <token from .bbq-me/server.json>`."""
     header = request.headers.get("authorization", "")
     scheme, _, candidate = header.partition(" ")
-    if scheme.lower() != "bearer" or not _token_ok(get_platform(request), candidate):
+    if scheme.lower() != "bearer" or not token_ok(get_platform(request), candidate):
         raise ApiError(401, "Missing or wrong token. The CLI reads it from .bbq-me/server.json.")
 
 
@@ -72,7 +88,7 @@ def auth_cookie(request: Request) -> str:
 def require_ui_auth(request: Request) -> None:
     """Dependency for /ui: the cookie set by the one-time login URL (`bbq-me open`)."""
     cookie = request.cookies.get(auth_cookie(request)) or request.cookies.get(AUTH_COOKIE)
-    if not _token_ok(get_platform(request), cookie):
+    if not token_ok(get_platform(request), cookie):
         raise HTTPException(status_code=401, detail="Open the UI with `bbq-me open`.")
 
 

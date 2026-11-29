@@ -218,9 +218,21 @@ async def wait_for_review(
     return "timeout", current.grill, 0
 
 
+def _adr_file(repo_path: str, adr_path: str) -> Path:
+    """The ADR's file, inside the repository. Its text is stored and shown to everyone on the
+    session, so `../` and absolute paths (links included) do not reach other files of this machine."""
+    root = Path(repo_path).resolve()
+    file = (root / adr_path).resolve()
+    if not file.is_relative_to(root):
+        raise Refused(
+            f"{adr_path} is outside the repository {repo_path}; the ADR lies in the repo (path relative to it)"
+        )
+    return file
+
+
 def _read(repo_path: str, adr_path: str) -> str:
     try:
-        return (Path(repo_path) / adr_path).read_text()
+        return _adr_file(repo_path, adr_path).read_text()
     except (OSError, UnicodeDecodeError) as exc:
         raise Refused(f"no file {adr_path} in {repo_path}; write the ADR first (path relative to the repo)") from exc
 
@@ -237,8 +249,8 @@ def adr_text(grill: GrillSession, state: AdrState) -> str | None:
     if state.revisions:
         return state.revisions[-1].content
     try:
-        return (Path(grill.repo_path) / grill.adr_path).read_text()
-    except OSError, UnicodeDecodeError:
+        return _read(grill.repo_path, grill.adr_path)
+    except Refused:
         return None
 
 

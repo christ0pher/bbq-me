@@ -99,6 +99,25 @@ async def test_wait_times_out_with_408(api: httpx.AsyncClient, repo: Path):
     assert "No new answer yet (2 of 2 questions open)" in response.text
 
 
+async def test_the_adr_lies_in_the_repository(api: httpx.AsyncClient, repo: Path, tmp_path: Path):
+    """Its text is stored and shown, so a path must not reach other files of the machine."""
+    sid = await start_session(api, repo)
+    secret = tmp_path / "secret.txt"
+    secret.write_text("not for the session\n")
+    (repo / "docs").mkdir()
+    (repo / "docs/link.md").symlink_to(secret)
+    for path in ("../secret.txt", str(secret), "docs/../../secret.txt", "docs/link.md"):
+        refused = await api.post(f"/api/sessions/{sid}/grill/done", json={"adr_path": path})
+        assert refused.status_code == 409 and "outside the repository" in refused.text, path
+
+    (repo / "docs/adr.md").write_text("# 0001: Inside\n")
+    for path in ("docs/adr.md", str(repo / "docs/adr.md")):
+        again = await start_session(api, repo)
+        assert (await api.post(f"/api/sessions/{again}/grill/done", json={"adr_path": path})).status_code == 200, path
+    shown = await api.get(f"/api/sessions/{sid}/grill", headers=JSON)
+    assert "not for the session" not in shown.text
+
+
 async def test_done_needs_the_adr_file_and_the_users_review_opens_the_plan(api: httpx.AsyncClient, ui, repo: Path):
     sid = await start_session(api, repo)
     missing = await api.post(f"/api/sessions/{sid}/grill/done", json={"adr_path": "docs/adr/0001-x.md"})

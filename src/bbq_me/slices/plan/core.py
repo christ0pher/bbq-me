@@ -156,13 +156,31 @@ class PlanSession(BaseModel):
 
 # --- parsing ---------------------------------------------------------------------
 
-_HEADING = re.compile(r"^(#{1,3})\s+(.*?)\s*#*\s*$")
-_KEY = re.compile(r"\s*\{#([A-Za-z0-9][\w-]*)\}\s*$")
-_META = re.compile(r"^(depends|risk|effort|lines|gate|files)\s*:\s*(.*)$", re.IGNORECASE)
+_KEY = re.compile(r"\{#([A-Za-z0-9][\w-]*)\}")
+_META = re.compile(r"(depends|risk|effort|lines|gate|files)\s*:", re.IGNORECASE)
 _FENCE = re.compile(r"^\s*(```|~~~)")
-_IMPACT = re.compile(r"^[-*+]\s+`?([^`(:]+?)`?\s*(?:\((new|modify|delete|rename)\))?\s*(?::\s*(.*))?$")
-_FILE = re.compile(r"^`?([^`(]+?)`?\s*(?:\((new|modify|delete|rename)\))?$")
+_BULLET = re.compile(r"[-*+]\s+")
+CHANGES = ("new", "modify", "delete", "rename")
 IMPACT_SECTIONS = ("changes", "impact", "impacts", "expected changes")
+
+# Lines are taken apart with string methods, and a pattern only matches a fixed start: a
+# pattern for a whole line tries every way to share out a run of spaces, and one line of a
+# few thousand spaces then holds the server for minutes.
+
+
+def _heading(line: str) -> tuple[int, str]:
+    """`## Title ##` -> (2, "Title"); (0, "") for a line that is no heading of level 1 to 3."""
+    level = len(line) - len(line.lstrip("#"))
+    if not 1 <= level <= 3 or not line[level : level + 1].isspace():
+        return 0, ""
+    return level, line[level:].strip().rstrip("#").rstrip()
+
+
+def _keyed(text: str) -> tuple[str, str | None]:
+    """`Title {#key}` -> ("Title", "key"); the key closes the heading."""
+    start = text.rfind("{#")
+    match = _KEY.fullmatch(text, start) if start >= 0 else None
+    return (text[:start].strip(), match.group(1)) if match else (text.strip(), None)
 
 
 def slugify(text: str) -> str:
@@ -170,27 +188,36 @@ def slugify(text: str) -> str:
     return (slug or "step")[:60]
 
 
+def _file(text: str) -> tuple[str, str] | None:
+    """`` `src/x.py` (new) `` -> ("src/x.py", "new"); the backticks and the change are optional."""
+    text, change = text.strip(), "modify"
+    opening = text.rfind("(")
+    if opening >= 0:  # a path has no bracket: this one holds the change, at the end
+        if not text.endswith(")") or text[opening + 1 : -1] not in CHANGES:
+            return None
+        text, change = text[:opening].rstrip(), text[opening + 1 : -1]
+    path = text.removeprefix("`").removesuffix("`")
+    if "`" in path or "(" in path or not path.strip():
+        return None
+    return path.strip(), change
+
+
 def _impacts_from_files(value: str) -> list[Impact]:
-    impacts = []
-    for part in (p.strip() for p in value.split(",")):
-        match = _FILE.match(part)
-        if part and match:
-            impacts.append(Impact(path=match.group(1).strip(), change=match.group(2) or "modify"))
-    return impacts
+    files = (_file(part) for part in value.split(","))
+    return [Impact(path=file[0], change=file[1]) for file in files if file]  # type: ignore[arg-type]
 
 
 def _impacts_from_list(body: str) -> list[Impact]:
+    """`- path (change): what happens to it`, one file per list item."""
     impacts = []
-    for line in body.splitlines():
-        match = _IMPACT.match(line.strip())
-        if match:
-            impacts.append(
-                Impact(
-                    path=match.group(1).strip(),
-                    change=match.group(2) or "modify",
-                    description=(match.group(3) or "").strip(),
-                )
-            )
+    for line in (raw.strip() for raw in body.splitlines()):
+        bullet = _BULLET.match(line)
+        if bullet is None:
+            continue
+        item, _, description = line[bullet.end() :].partition(":")
+        file = _file(item)
+        if file:
+            impacts.append(Impact(path=file[0], change=file[1], description=description.strip()))  # type: ignore[arg-type]
     return impacts
 
 
@@ -226,17 +253,14 @@ def parse_plan(markdown: str) -> PlanDraft:
     for line in markdown.splitlines():
         if _FENCE.match(line):
             in_fence = not in_fence
-        heading = None if in_fence else _HEADING.match(line)
-        level = len(heading.group(1)) if heading else 0
+        level, text = (0, "") if in_fence else _heading(line)
         if level == 1 and step is None and title is None:
-            title = re.sub(r"^plan:\s*", "", heading.group(2), flags=re.IGNORECASE)  # type: ignore[union-attr]
+            title = re.sub(r"^plan:\s*", "", text, flags=re.IGNORECASE)
             continue
         if level == 2:
-            text = heading.group(2)  # type: ignore[union-attr]
-            key_match = _KEY.search(text)
-            step_title = _KEY.sub("", text).strip()
+            step_title, key = _keyed(text)
             step = {
-                "key": key_match.group(1) if key_match else slugify(step_title),
+                "key": key or slugify(step_title),
                 "title": step_title,
                 "summary": [],
                 "meta": {},
@@ -250,13 +274,14 @@ def parse_plan(markdown: str) -> PlanDraft:
             overview.append(line)
             continue
         if level == 3:
-            section = {"name": heading.group(2), "body": []}  # type: ignore[union-attr]
+            section = {"name": text, "body": []}
             step["sections"].append(section)  # type: ignore[union-attr]
             in_meta = False
             continue
-        meta = _META.match(line.strip()) if in_meta and not in_fence else None
+        stripped = line.strip()
+        meta = _META.match(stripped) if in_meta and not in_fence else None
         if meta:
-            step["meta"][meta.group(1).lower()] = meta.group(2).strip()  # type: ignore[index]
+            step["meta"][meta.group(1).lower()] = stripped[meta.end() :].strip()  # type: ignore[index]
             continue
         if in_meta and not line.strip():
             in_meta = False
