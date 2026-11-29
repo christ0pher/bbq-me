@@ -1,0 +1,27 @@
+# Weekly updates of the Python dependencies (uv.lock) and the actions. The pull requests go
+# to develop, where the work happens (ADR 0014); main receives them with the next release.
+# A version is proposed once it is a week old: a release that turns out to be broken or
+# malicious is usually withdrawn within days (pyproject.toml's `exclude-newer` asks for four
+# days at least). Security updates do not wait.
+# The vendored front-end files (vendor.toml) are not Dependabot's: bump them by hand with
+# `vendor-sync --update`.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

@@ -1,0 +1,80 @@
+# A bug report, as a GitHub issue form.
+name: Bug report
+description: Something the web UI, the server or the CLI does wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. A security problem does not belong here: go back one page
+        and choose "Report a security problem", which is private.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: What `bbq-me version` prints, or the commit of a checkout.
+      placeholder: 0.1.0, or a commit's hash
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - BBQing (the questions)
+        - Decisions (the ADR)
+        - Plan
+        - Execution
+        - Comments
+        - The CLI or the server
+        - The Claude Code plugin and its skills
+        - Installing or starting it
+        - Documentation
+        - I do not know
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: The operating system, the browser, and how bbq-me was started.
+      placeholder: macOS 15, Firefox 145, started with uvx (or devenv up, or the flake)
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - SQLite (the default)
+        - Postgres
+        - I do not know
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: >-
+        How to see it: the `bbq-me` commands the agent ran (with the Markdown it sent, cut
+        down to the smallest that still shows the problem) and what you did in the browser.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: With the CLI's reply, the server's log lines or the browser's console, if there are any.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Screenshots
+      description: Where the problem can be seen; drag the files in here.

@@ -1,0 +1,106 @@
+# A release (ADR 0014; the checklist is docs/RELEASING.md): a pushed tag `vX.Y.Z` is checked
+# (its commit is on main, it names the version the code carries, the changelog has that
+# version), the package is built from the tag, and a GitHub release is made from the
+# changelog's section. Nothing is published to a registry: people install from the tag.
+# The job that may write (the release) compiles and runs nothing of the project.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# A group for each tag: a release is never cancelled and never waits for another tag's.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: the tag is a release of main
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Every branch's history: the tag's commit is looked for on main.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag's commit is on main, its name is the version, the changelog has it
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::the tag's commit is not on main"
+            exit 1
+          fi
+          project=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n 1)
+          if [ "$project" != "$version" ]; then
+            echo "::error::the tag and the version in pyproject.toml differ"
+            exit 1
+          fi
+          if ! grep -qF "__version__ = \"$version\"" src/bbq_me/__init__.py; then
+            echo "::error::the tag and __version__ in src/bbq_me/__init__.py differ"
+            exit 1
+          fi
+          if ! grep -qF "\"version\": \"$version\"" plugin/.claude-plugin/plugin.json; then
+            echo "::error::the tag and the plugin's version in plugin/.claude-plugin/plugin.json differ"
+            exit 1
+          fi
+          if ! grep -q "^## \[$version\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for this version"
+            exit 1
+          fi
+
+  # The wheel and the flake's package, built from the tag and started once. This job runs
+  # the build, so it has the workflow's read-only token and nothing else.
+  package:
+    name: the package builds and runs
+    needs: verify
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
+      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: devenv
+      - name: Install devenv
+        run: nix profile install github:cachix/devenv/v2.1.2
+      - name: The wheel and the source distribution
+        run: devenv shell -- uv build
+      - name: The flake's package says its version
+        run: |
+          said=$(nix run . -- version | tail -n 1)
+          test "v$said" = "$GITHUB_REF_NAME"
+
+  github-release:
+    name: the GitHub release
+    needs: package
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # creating the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The release, with the changelog's section as its notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v head="## [$version]" 'index($0, head) == 1 { on = 1; next } on && /^## \[/ { exit } on { print }' CHANGELOG.md > notes.md
+          if ! [ -s notes.md ]; then
+            echo "::error::CHANGELOG.md has nothing under this version"
+            exit 1
+          fi
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "the release $GITHUB_REF_NAME exists already"
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi

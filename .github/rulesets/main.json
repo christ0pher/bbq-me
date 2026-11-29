@@ -1,7 +1,8 @@
 {
-  "name": "main: releases only",
+  "name": "main",
   "target": "branch",
   "enforcement": "active",
+  "bypass_actors": [],
   "conditions": {
     "ref_name": {
       "include": [
@@ -10,7 +11,6 @@
       "exclude": []
     }
   },
-  "bypass_actors": [],
   "rules": [
     {
       "type": "deletion"
@@ -21,26 +21,41 @@
     {
       "type": "pull_request",
       "parameters": {
-        "required_approving_review_count": 0,
+        "allowed_merge_methods": [
+          "merge"
+        ],
         "dismiss_stale_reviews_on_push": false,
         "require_code_owner_review": false,
         "require_last_push_approval": false,
-        "required_review_thread_resolution": true,
-        "allowed_merge_methods": [
-          "merge"
-        ]
+        "required_approving_review_count": 0,
+        "required_review_thread_resolution": false
       }
     },
     {
       "type": "required_status_checks",
       "parameters": {
+        "do_not_enforce_on_create": false,
         "strict_required_status_checks_policy": false,
         "required_status_checks": [
           {
-            "context": "devenv test"
+            "context": "devenv test",
+            "integration_id": 15368
           },
           {
-            "context": "nix flake check"
+            "context": "nix flake check",
+            "integration_id": 15368
+          },
+          {
+            "context": "main receives releases only",
+            "integration_id": 15368
+          },
+          {
+            "context": "analyze (actions)",
+            "integration_id": 15368
+          },
+          {
+            "context": "analyze (python)",
+            "integration_id": 15368
           }
         ]
       }

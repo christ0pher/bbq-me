@@ -1,16 +1,16 @@
 {
-  "name": "development: no rewrites",
+  "name": "develop",
   "target": "branch",
   "enforcement": "active",
+  "bypass_actors": [],
   "conditions": {
     "ref_name": {
       "include": [
-        "refs/heads/development"
+        "refs/heads/develop"
       ],
       "exclude": []
     }
   },
-  "bypass_actors": [],
   "rules": [
     {
       "type": "deletion"

@@ -1,0 +1,42 @@
+# A feature request, as a GitHub issue form.
+name: Feature request
+description: Something bbq-me cannot do yet
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        bbq-me is opinionated: the decisions behind it are in `docs/adr`. A request that
+        names the decision it would change is easier to answer:
+        https://github.com/christ0pher/bbq-me/tree/main/docs/adr
+  - type: textarea
+    id: use-case
+    attributes:
+      label: The use case
+      description: >-
+        What you were planning or reviewing with your agent, and what stopped you or cost
+        you time.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: How it could look in the browser or in the CLI, if you have an idea.
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who would notice it first?
+      options:
+        - "The person in the browser (the UI)"
+        - "The agent (the CLI, its replies, the skills)"
+        - "Both"
+        - "Whoever installs or runs it"
+        - I do not know
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
+      description: A way around it that you use now, or other ways you thought of.

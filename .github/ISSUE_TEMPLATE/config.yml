@@ -1,0 +1,9 @@
+# The page GitHub shows before a new issue: the two forms, a blank issue, and these links.
+blank_issues_enabled: true
+contact_links:
+  - name: Read the README
+    url: https://github.com/christ0pher/bbq-me#readme
+    about: Setting it up, how the four parts work, and the formats the agent writes.
+  - name: Report a security problem
+    url: https://github.com/christ0pher/bbq-me/security/advisories/new
+    about: Privately, through GitHub's vulnerability reporting, and never in a public issue (SECURITY.md).

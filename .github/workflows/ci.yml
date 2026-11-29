@@ -1,37 +1,45 @@
-name: Release guardrail
+# CI guards what is merged, never the maintainer's everyday work (ADR 0014): that is checked
+# locally, `devenv test` before every push to develop. CI runs for pull requests into develop
+# (contributions) and into main (releases). A tag has its own workflow, release.yml.
+# Everything runs in the repository's own shell (devenv, pinned by devenv.lock), so CI and a
+# developer's machine use the same tools. Every action is pinned to a commit; Dependabot
+# proposes their updates. Runner images by their version, a time limit on every job.
+# The names of the jobs are the required status checks of the rulesets (.github/rulesets/):
+# a job renamed here is renamed there (tests/test_release.py holds the two together).
+name: CI
 
-# Everyday work is checked locally (`devenv test` before every push to
-# `development`, CLAUDE.md). CI only guards what becomes a release (ADR 0014):
-# pull requests into `main`, and version tags.
 on:
   pull_request:
-    branches: [main]
-  push:
-    tags: ["v*"]
+    branches: [develop, main]
+  # By hand too: for a state of develop the maintainer wants checked on GitHub's runners.
   workflow_dispatch:
 
+# Read-only by default.
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run.
 concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The job names are the status checks `main` requires (.github/rulesets/main.json).
   check:
-    name: devenv test # lint, contracts, vendor, i18n, tests on SQLite + Postgres, browser tests
-    runs-on: ubuntu-latest
+    name: devenv test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # a tag is checked against the history of main
+          persist-credentials: false
       - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
       - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
         with:
           name: devenv
       - name: Install devenv
         run: nix profile install github:cachix/devenv/v2.1.2
+      # ruff, import contracts, vendored files, i18n, the workflows' lint, the tests on SQLite
+      # and Postgres: what `check` runs on a developer's machine.
       - name: devenv test
         env:
           BBQ_ME_REQUIRE_POSTGRES: "1"
@@ -42,19 +50,53 @@ jobs:
           git diff --exit-code -- src/bbq_me/platform/static/app.css
       - name: Browser tests
         run: devenv shell -- uv run pytest -m e2e
-      - name: The tag is on main and names the version
-        if: github.ref_type == 'tag'
-        run: |
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
-          test "v$(devenv shell -- uv run bbq-me version | tail -1)" = "$GITHUB_REF_NAME"
+      # `check` lints the workflows offline; here zizmor also asks GitHub about the pinned
+      # actions, with this run's read-only token.
+      - name: The workflows, with GitHub asked about the pinned actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: devenv shell -- zizmor --pedantic --no-progress .github/
 
   flake:
-    name: nix flake check # the flake builds (uv2nix) and the package runs
-    runs-on: ubuntu-latest
+    name: nix flake check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
       - name: nix flake check
         run: nix flake check --print-build-logs
-      - name: Package runs
+      - name: The package runs
         run: nix run . -- version
+
+  # main receives releases only (ADR 0014): a pull request into main comes from this
+  # repository's develop, or from one of its branches named release/... or hotfix/....
+  # The head's names are text the pull request's author chooses, so they reach the script
+  # through the environment and are never pasted into it. No checkout: the job reads only
+  # the event. For every other event the job is skipped, which a required check counts as
+  # passed.
+  release-only:
+    name: main receives releases only
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: The head is this repository's develop, release/* or hotfix/*
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          printf 'a pull request into main from the branch %s of %s\n' "$HEAD_REF" "$HEAD_REPO"
+          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::main receives releases only, from this repository's own branches: open the pull request against develop (CONTRIBUTING.md)"
+            exit 1
+          fi
+          case "$HEAD_REF" in
+            develop | release/?* | hotfix/?*) ;;
+            *)
+              echo "::error::main receives releases only, from develop, release/* or hotfix/*: open the pull request against develop (CONTRIBUTING.md)"
+              exit 1
+              ;;
+          esac

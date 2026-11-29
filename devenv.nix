@@ -25,6 +25,9 @@ in
     playwright-driver.browsers # Chromium for the Playwright E2E tests
     nodejs # runs the impeccable skill's scripts (node .claude/skills/impeccable/scripts/*.mjs)
     impeccableCli # `impeccable detect`: UI anti-pattern scan for the impeccable skill
+    # The workflow linters `check` runs; CI's job "workflow linters" installs the same versions.
+    zizmor
+    actionlint
   ];
 
   languages.python = {
@@ -85,6 +88,11 @@ in
     uv run lint-imports
     vendor-sync --check
     i18n check
+    # The workflows: zizmor (security; offline here, CI also asks GitHub about the pinned
+    # actions) and actionlint (syntax, expressions; without shellcheck and pyflakes, whose
+    # versions would be the machine's).
+    zizmor --offline --pedantic --no-progress .github/
+    actionlint -shellcheck= -pyflakes=
     # initialDatabases only runs on a fresh initdb; make sure the test database exists.
     if [ -S "$PGHOST/.s.PGSQL.5432" ]; then
       createdb --host "$PGHOST" ${pgDatabase} 2>/dev/null || true

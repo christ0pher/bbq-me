@@ -25,12 +25,15 @@ Event contracts between slices: `docs/events.md`.
    generic widgets (theme, sortable, Mermaid, diff2html, dialogs).
 6. **Everything pinned.** Python deps exact in `pyproject.toml` + `uv.lock`;
    front-end files in `vendor.toml`/`vendor.lock.toml`; tools via devenv.
-7. **Two branches.** Small commits on `development`; push only after
+7. **Two branches.** Small commits on `develop`; push only after
    `devenv test` (= `check`) passed at that commit, locally. `main` is what is
-   released: it changes only through a pull request from `development` (merge
-   commit), and a release is a `v*` tag on `main`. GitHub Actions run on those
-   pull requests and tags as a guardrail, never as the check for everyday work.
-   Rulesets: `.github/rulesets/`, applied with `tools/rulesets.sh`.
+   released: it changes only through a pull request from `develop` (merge
+   commit), and a release is a signed `v*` tag on `main`
+   ([docs/RELEASING.md](docs/RELEASING.md)). GitHub Actions run for pull
+   requests and tags as a guardrail, never as the check for everyday work.
+   What GitHub enforces is in `.github/rulesets/` and `.github/settings/`,
+   applied with `tools/github-settings.sh`. A change a user will notice gets a
+   line under `Unreleased` in `CHANGELOG.md`.
    ([ADR 0014](docs/adr/0014-branches-and-releases.md))
 
 `lint-imports` enforces 2, 3 and the platform's independence.
@@ -64,7 +67,7 @@ src/bbq_me/
   slices/<name>/     core.py store.py queries.sql migrations/ service.py web.py cli.py templates/
   locales/           gettext catalogs (en, de); .mo committed
 tests/               mirrors src; integration tests run on SQLite and Postgres
-tools/               vendor_sync.py, i18n.py, rulesets.sh, tailwind/ (daisyUI plugin, build only)
+tools/               vendor_sync.py, i18n.py, github-settings.sh, tailwind/ (daisyUI plugin, build only)
 nix/devenv-module.nix  `services.bbq-me` for other projects (flake output)
 plugin/              Claude Code plugin (skills: bbq-me, bbq-me-grill); marketplace in .claude-plugin/
 .claude/skills/impeccable/  vendored design skill (from universal-uebersetzer); nix/impeccable-cli.nix its CLI
@@ -73,7 +76,7 @@ plugin/              Claude Code plugin (skills: bbq-me, bbq-me-grill); marketpl
 ## Commands (inside `devenv shell`)
 
 ```
-check                  ruff format --check, ruff, lint-imports, vendor-sync --check, i18n check, pytest
+check                  ruff format --check, ruff, lint-imports, vendor-sync --check, i18n check, zizmor + actionlint, pytest
 devenv test            the same (CI)
 devenv up              Postgres + bbq-me serving this repository
 uv run bbq-me ...  the CLI
