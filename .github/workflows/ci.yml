@@ -38,16 +38,12 @@ jobs:
           name: devenv
       - name: Install devenv
         run: nix profile install github:cachix/devenv/v2.1.2
-      # ruff, import contracts, vendored files, i18n, the workflows' lint, the tests on SQLite
-      # and Postgres: what `check` runs on a developer's machine.
+      # ruff, import contracts, vendored files, i18n, the workflows' lint, the built CSS, the
+      # tests on SQLite and Postgres: what `check` runs on a developer's machine.
       - name: devenv test
         env:
           BBQ_ME_REQUIRE_POSTGRES: "1"
         run: devenv test
-      - name: Built CSS is up to date
-        run: |
-          devenv shell -- build-css
-          git diff --exit-code -- src/bbq_me/platform/static/app.css
       - name: Browser tests
         run: devenv shell -- uv run pytest -m e2e
       # `check` lints the workflows offline; here zizmor also asks GitHub about the pinned
