@@ -26,7 +26,7 @@ one.
 ```sh
 check                   # what a pull request must pass: ruff format and lint, the import
                         # contracts, the vendored files, the translations, the workflows'
-                        # lint, all tests on SQLite and Postgres
+                        # lint, the built CSS, all tests on SQLite and Postgres
 uv run pytest -m e2e    # the browser tests (Playwright); run them when the UI changed
 build-css               # after changing classes in a template: the built CSS is committed
 ```

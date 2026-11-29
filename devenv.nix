@@ -93,6 +93,16 @@ in
     # versions would be the machine's).
     zizmor --offline --pedantic --no-progress .github/
     actionlint -shellcheck= -pyflakes=
+    # The committed CSS is what the sources give (it is built from the templates and app.js).
+    css="$(mktemp)"
+    tailwindcss --cwd "$DEVENV_ROOT" \
+      --input "$DEVENV_ROOT/src/bbq_me/platform/styles/app.css" --output "$css" --minify 2>/dev/null
+    if ! cmp -s "$css" src/bbq_me/platform/static/app.css; then
+      rm -f "$css"
+      echo "src/bbq_me/platform/static/app.css is not what build-css gives: run build-css and commit the file" >&2
+      exit 1
+    fi
+    rm -f "$css"
     # initialDatabases only runs on a fresh initdb; make sure the test database exists.
     if [ -S "$PGHOST/.s.PGSQL.5432" ]; then
       createdb --host "$PGHOST" ${pgDatabase} 2>/dev/null || true

@@ -1,9 +1,15 @@
 /* Tailwind v4 + daisyUI source. Built by `build-css` into ../static/app.css (committed). */
-@import "tailwindcss" source("../..");
+@import "tailwindcss" source(none);
 
-/* Vendored libraries are not our markup. */
-@source not "../static/vendor";
-@source not "../static/app.css";
+/* Only markup decides which classes exist: the templates and the widgets' script. Scanning
+   the Python sources would let a word in a reply text ("chat") pull in a component nobody
+   uses, and the built file would change with the prose. The two places where Python writes
+   HTML itself name their classes here: the error box (app.py) and a diff in rendered
+   Markdown (platform/web.py). */
+@source "../templates/**/*.html";
+@source "../../slices/**/*.html";
+@source "../static/app.js";
+@source inline("alert alert-error js-diff not-prose my-3");
 
 /* Rendered Markdown (questions, ADRs, plan steps). Bundled with the standalone Tailwind CLI. */
 @plugin "@tailwindcss/typography";

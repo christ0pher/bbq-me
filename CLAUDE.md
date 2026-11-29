@@ -76,11 +76,11 @@ plugin/              Claude Code plugin (skills: bbq-me, bbq-me-grill); marketpl
 ## Commands (inside `devenv shell`)
 
 ```
-check                  ruff format --check, ruff, lint-imports, vendor-sync --check, i18n check, zizmor + actionlint, pytest
+check                  ruff format --check, ruff, lint-imports, vendor-sync --check, i18n check, zizmor + actionlint, built CSS, pytest
 devenv test            the same (CI)
 devenv up              Postgres + bbq-me serving this repository
 uv run bbq-me ...  the CLI
-build-css              Tailwind + daisyUI -> src/bbq_me/platform/static/app.css (commit it)
+build-css              Tailwind + daisyUI -> src/bbq_me/platform/static/app.css (commit it; classes come from templates and app.js only)
 vendor-sync --update   after bumping a version in vendor.toml (commit files + lock)
 i18n extract && i18n update && (translate de) && i18n compile
 uv run pytest -m e2e   Playwright browser tests
