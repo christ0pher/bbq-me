@@ -22,6 +22,13 @@ the user and their agent have, so this hardens bbq-me; nobody else could reach i
 - **Login**: `next` only leads to a page of this server, and a token with letters outside
   ASCII is refused like any wrong token instead of failing with an error.
 
+### Changed
+
+- **The files of a plan are easier to tell apart**: in the Impact list of a step and in the
+  list of all files in the graph view, each file has a rule above it in the colour of its
+  change (new, modify, delete, rename). In the graph view the colour says what the plan
+  leaves of the file. The amber badge of a rename is readable on the light page.
+
 ### Fixed
 
 - **Line numbers in the larger view of a diff** move with their lines. They stayed where
