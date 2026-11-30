@@ -26,6 +26,8 @@ the user and their agent have, so this hardens bbq-me; nobody else could reach i
 
 - **Line numbers in the larger view of a diff** move with their lines. They stayed where
   they were while the diff scrolled under them, so a number no longer named its line.
+- **The larger view** takes the whole window on any screen; it was capped, which left wide
+  margins on a large monitor.
 
 ## [0.1.0] - 2026-11-29
 
