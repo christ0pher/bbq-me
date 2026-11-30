@@ -33,8 +33,8 @@ repository only. Until then this section says what is set up, not what GitHub en
 **The workflows**
 
 - Every workflow's token is read-only. Two jobs ask for more, each for one thing: the upload
-  of CodeQL's findings and the creation of the GitHub release. The job that creates the
-  release builds and runs nothing of the project.
+  of CodeQL's findings, and the creation of a release's tag and its GitHub release. The job
+  that creates those builds and runs nothing of the project.
 - Every action is pinned to a commit, and no workflow runs a fork's code with more than a
   read-only token (`pull_request_target` is not used). No expression is pasted into a
   script, so text a pull request's author chooses does not become part of one.
@@ -46,9 +46,10 @@ repository only. Until then this section says what is set up, not what GitHub en
   workflows and the Python sources (once the repository is public).
 - Dependabot proposes weekly updates of the Python dependencies and the actions, each 7
   days after its release at the earliest; security updates do not wait.
-- A release is a signed tag. `release.yml` checks it (its commit is on `main`, it names the
-  version the code carries, the changelog has that version), builds the package and makes
-  the GitHub release. Nothing is published to a registry.
+- A release is a merge into `main` (ADR 0015). `release.yml` runs for a push to `main` and
+  for nothing else: it checks the version the code carries (the same in its three places,
+  in the changelog, not released from another commit), builds the package and makes the tag
+  `vX.Y.Z` and the GitHub release. Nothing is published to a registry.
 
 **The branches and tags, once the script is applied** (Rulesets)
 
@@ -59,8 +60,8 @@ repository only. Until then this section says what is set up, not what GitHub en
 - `develop` (`.github/rulesets/develop-pull-requests.json`): changes by pull request with the
   same checks passed. The repository's admin role bypasses this ruleset: see below.
 - Tags `v*` (`.github/rulesets/tags.json`): a tag is not moved and not deleted; no bypass.
-- Tags `v*` (`.github/rulesets/tags-creation.json`): a tag is created by the admin role only
-  (the role bypasses the rule that forbids creating one).
+  No rule says who creates one: the release workflow does, with a token that bypasses
+  nothing, so whoever can write to the repository can (see below).
 
 **The repository's settings, once the script is applied**
 
@@ -84,17 +85,21 @@ repository only. Until then this section says what is set up, not what GitHub en
   and by agents working with the maintainer's rights. Such a commit was checked on the
   maintainer's machine (`devenv test`), not by CI. `main` takes it only through a pull
   request whose checks nobody bypasses.
-- **A release is the maintainer's word, not a rule's.** The admin role may put a tag `v*` on
-  any commit, and the tag starts the `release.yml` of that commit. The workflow as it is
-  here refuses a tag whose commit is not on `main`, but a commit can carry another workflow
-  of that name. All it can do is make a GitHub release: nothing is published elsewhere.
+- **A release is the maintainer's merge.** Whoever merges a pull request into `main` releases
+  it, and that takes every check passed and nothing else: no second person, no signature.
+  All the release workflow can do is make a tag and a GitHub release: nothing is published
+  elsewhere.
+- **A tag `v*` can be created by hand** by anyone who can write to the repository, which is
+  the owner. It starts nothing, and it cannot be moved or deleted afterwards: on another
+  commit than the release's it only makes that version's release fail.
 - **Nothing here holds against the maintainer's own account or token.** A personal
   repository's owner can edit or remove every ruleset and setting and create tags. The rules
   guard against mistakes, against a compromised workflow or dependency and against anyone
   with less than the owner's rights; the account itself is guarded by its two-factor
   authentication, which no file here can show.
-- **Signatures.** Release tags are signed by the maintainer, and GitHub shows whether it
-  knows the key; no rule requires signed commits or tags, and the release workflow does not
+- **Signatures.** A release's tag is made by the workflow and is not signed (v0.1.0, made by
+  hand, is). It points at the merge commit on `main`, which GitHub signs when it merges a
+  pull request. No rule requires signed commits or tags, and the release workflow does not
   check a signature.
 - **What CI downloads that this repository does not pin**: the runner image itself, which
   GitHub rebuilds under the same name; the Nix installer and devenv, fetched by their

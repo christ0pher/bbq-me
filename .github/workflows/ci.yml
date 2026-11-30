@@ -1,6 +1,6 @@
 # CI guards what is merged, never the maintainer's everyday work (ADR 0014): that is checked
 # locally, `devenv test` before every push to develop. CI runs for pull requests into develop
-# (contributions) and into main (releases). A tag has its own workflow, release.yml.
+# (contributions) and into main (releases). The merge into main is the release: release.yml.
 # Everything runs in the repository's own shell (devenv, pinned by devenv.lock), so CI and a
 # developer's machine use the same tools. Every action is pinned to a commit; Dependabot
 # proposes their updates. Runner images by their version, a time limit on every job.
@@ -67,12 +67,14 @@ jobs:
       - name: The package runs
         run: nix run . -- version
 
-  # main receives releases only (ADR 0014): a pull request into main comes from this
-  # repository's develop, or from one of its branches named release/... or hotfix/....
+  # main receives releases only (ADR 0014, 0015): a pull request into main comes from this
+  # repository's develop, or from one of its branches named release/... or hotfix/..., and
+  # carries a version that is not released yet, because merging it is the release.
   # The head's names are text the pull request's author chooses, so they reach the script
-  # through the environment and are never pasted into it. No checkout: the job reads only
-  # the event. For every other event the job is skipped, which a required check counts as
-  # passed.
+  # through the environment and are never pasted into it. The first step reads only the
+  # event; the checkout comes after it, so only for a branch of this repository, and
+  # nothing of it is run: one line of pyproject.toml is read. For every other event the job
+  # is skipped, which a required check counts as passed.
   release-only:
     name: main receives releases only
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
@@ -96,3 +98,20 @@ jobs:
               exit 1
               ;;
           esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history with its tags: a tag of this version is looked for.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The version is not released yet
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n 1)
+          if ! printf '%s\n' "$version" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+'; then
+            echo "::error::the version in pyproject.toml is not X.Y.Z"
+            exit 1
+          fi
+          if git rev-parse --quiet --verify "refs/tags/v$version" > /dev/null; then
+            echo "::error::v$version is released already. Merging into main is a release, so it needs a new version: run bump-version X.Y.Z on develop (docs/RELEASING.md)"
+            exit 1
+          fi
+          echo "merging this pull request releases v$version"

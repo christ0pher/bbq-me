@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from bbq_me.kernel import Refused
@@ -29,6 +31,63 @@ def test_parse_plan_reads_steps_metadata_sections_and_impacts():
     ]
     assert "```diff src/auth/session.py" in token.sections[2].body
     assert api.key == "api"
+
+
+def test_a_long_run_of_spaces_does_not_slow_the_parser_down():
+    # Patterns for whole lines took seconds for lines like these and minutes for longer ones,
+    # and a server that parses answers nobody else.
+    gap = " " * 3000
+    started = time.perf_counter()
+    with pytest.raises(ValueError, match="title"):  # too long a title, known at once
+        core.parse_plan(f"## Step a{gap}b {{#one}}\n")
+    plan = core.parse_plan(
+        f"# Plan: a{gap}b\n\n## Step {{#one}}{gap}##\nrisk:{gap}low\nfiles: a.py{gap}`\n\n"
+        f"### Changes{gap}#\n- `b.py`{gap}(new){gap}: added{gap}`\n- c{gap}`\n"
+    )
+    assert time.perf_counter() - started < 1
+    step = plan.steps[0]
+    assert (plan.title, step.key, step.title, step.risk) == (f"a{gap}b", "one", "Step", "low")
+    assert [(i.path, i.change, i.description) for i in step.impacts] == [
+        ("a.py", "modify", ""),
+        ("b.py", "new", f"added{gap}`"),
+        ("c", "modify", ""),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("item", "impact"),
+    [
+        ("- `src/a.py` (new): the model", ("src/a.py", "new", "the model")),
+        ("* src/a.py", ("src/a.py", "modify", "")),
+        ("+ src/a.py (delete)", ("src/a.py", "delete", "")),
+        ("- `src/a.py`: see http://example.com (new)", ("src/a.py", "modify", "see http://example.com (new)")),
+        ("- src/a.py (soon)", None),
+        ("- a (new) and b", None),
+        ("-src/a.py", None),
+        ("src/a.py", None),
+    ],
+)
+def test_an_item_of_the_changes_names_a_file_its_change_and_what_happens(
+    item: str, impact: tuple[str, str, str] | None
+):
+    plan = core.parse_plan(f"## Step\n\n### Changes\n{item}\n")
+    assert [(i.path, i.change, i.description) for i in plan.steps[0].impacts] == ([impact] if impact else [])
+
+
+@pytest.mark.parametrize(
+    ("heading", "title", "key"),
+    [
+        ("## The model {#model}", "The model", "model"),
+        ("## The model {#model} ##", "The model", "model"),
+        ("##   The model", "The model", "the-model"),
+        ("## {#model} first", "{#model} first", "model-first"),
+        ("## A {#b} {#c-1}", "A {#b}", "c-1"),
+        ("## C# and F#", "C# and F", "c-and-f"),
+    ],
+)
+def test_a_step_heading_gives_title_and_key(heading: str, title: str, key: str):
+    step = core.parse_plan(f"{heading}\n").steps[0]
+    assert (step.title, step.key) == (title, key)
 
 
 def test_keys_default_to_slugs_of_the_title():

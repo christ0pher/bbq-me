@@ -8,6 +8,47 @@ and the formats). Each feature names the decision behind it in [docs/adr](docs/a
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-30
+
+### Security
+
+Found by the code scanning of the repository. All of it needs the server's token, which only
+the user and their agent have, so this hardens bbq-me; nobody else could reach it.
+
+- **A long line no longer stalls the server**: questions and plans were taken apart with
+  patterns that needed minutes for one line of a few thousand spaces, and the server answered
+  nobody meanwhile. The parsers now take time in proportion to the text.
+- **The ADR lies in the repository**: `grill done --adr` and `grill revise --adr` refuse a
+  path that leads out of it (`../`, an absolute path, a link). The text is stored and shown,
+  and with a shared session to the team.
+- **Login**: `next` only leads to a page of this server, and a token with letters outside
+  ASCII is refused like any wrong token instead of failing with an error.
+
+### Changed
+
+- **The files of a plan are easier to tell apart**: in the Impact list of a step and in the
+  list of all files in the graph view, each file has a rule above it in the colour of its
+  change (new, modify, delete, rename). In the graph view the colour says what the plan
+  leaves of the file. The amber badge of a rename is readable on the light page.
+
+### Project
+
+- **A merge into `main` is the release** (ADR 0015). `release.yml` runs for the merge, reads
+  the version from the code, builds the package and makes the tag `v*` and the GitHub
+  release; nobody tags by hand, and the tag is not signed any more. A pull request into
+  `main` whose version is released already fails its check. `bump-version X.Y.Z` writes the
+  next version into its three places, the changelog and the lock file.
+
+### Fixed
+
+- **Line numbers in the larger view of a diff** move with their lines. They stayed where
+  they were while the diff scrolled under them, so a number no longer named its line.
+- **The larger view** takes the whole window on any screen; it was capped, which left wide
+  margins on a large monitor.
+- **File paths are shown whole**: in a step of the plan and in the files of a step of the
+  execution the path has the width of the card, and what happens to the file stands below
+  it, in full. The header of a diff and the path of the ADR wrap instead of being cut off.
+
 ## [0.1.0] - 2026-11-29
 
 The first release: everything below is new. It is a signed tag in the repository; nothing is

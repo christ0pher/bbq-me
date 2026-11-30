@@ -548,6 +548,9 @@
   --d2h-change-label-color: var(--color-warning);
   --d2h-moved-label-color: var(--color-info);
   color: var(--color-base-content);
+  /* diff2html places line numbers absolutely. Anchored here they move with the diff in
+     whatever scrolls it (the larger view scrolls inside its dialog, not with the page). */
+  position: relative;
 }
 .d2h-wrapper .d2h-file-wrapper {
   @apply rounded-field;
@@ -555,6 +558,18 @@
 .d2h-wrapper .d2h-file-header,
 .d2h-wrapper .d2h-file-name {
   color: var(--color-base-content);
+}
+/* A path is shown whole: it wraps instead of ending in an ellipsis. */
+.d2h-wrapper .d2h-file-header {
+  height: auto;
+  min-height: 35px;
+}
+.d2h-wrapper .d2h-file-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.d2h-wrapper .d2h-file-name-wrapper > svg {
+  flex-shrink: 0;
 }
 .d2h-wrapper .d2h-code-line,
 .d2h-wrapper .d2h-code-side-line {
@@ -616,6 +631,33 @@
 [role="tabpanel"]:not([data-view="graph"]) .plan-view-graph,
 [role="tabpanel"][data-view="graph"] .plan-view-steps {
   display: none;
+}
+
+/* The files a plan names are told apart by what happens to them: each row has a rule above
+   it in the colour of its change, the colour of its badge. Quiet, but there: a little over
+   half the colour on the surface. Amber is light by nature: on the light page it is mixed
+   toward the ink, or it would vanish; on the dark page it stays as it is. */
+.change-new {
+  --change: var(--color-success);
+}
+.change-modify {
+  --change: var(--color-info);
+}
+.change-delete {
+  --change: var(--color-error);
+}
+.change-rename {
+  --change: light-dark(
+    color-mix(in oklab, var(--color-warning) 55%, var(--color-base-content)),
+    var(--color-warning)
+  );
+}
+.change-rule {
+  border-top: 1px solid color-mix(in oklab, var(--change, var(--color-base-300)) 60%, transparent);
+}
+/* For the same reason the amber of a soft badge is too light to read on the light page. */
+.badge-soft.badge-warning {
+  color: light-dark(color-mix(in oklab, var(--color-warning) 40%, var(--color-base-content)), var(--color-warning));
 }
 
 /* Mermaid draws the dependency graph; keep it on the theme. */

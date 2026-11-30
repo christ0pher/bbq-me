@@ -70,7 +70,7 @@
   </dialog>
   {# Nearly the whole window, for what needs room (a commit's changes): [data-open-wide] loads into it. #}
   <dialog id="wide-dialog" class="modal" aria-labelledby="wide-dialog-title">
-    <div class="modal-box flex h-[calc(100dvh-2rem)] max-h-none w-[calc(100vw-2rem)] max-w-[112rem] flex-col p-0" id="wide-dialog-body"></div>
+    <div class="modal-box flex h-[calc(100dvh-1rem)] max-h-none w-[calc(100%-1rem)] max-w-none flex-col p-0" id="wide-dialog-body"></div>
     <form method="dialog" class="modal-backdrop"><button>{{ _('Close') }}</button></form>
   </dialog>
   {# The keyboard sheet: ? anywhere outside a text field, or the display menu. #}

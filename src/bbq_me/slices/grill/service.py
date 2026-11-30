@@ -1,6 +1,7 @@
 """Grilling: use cases (imperative shell)."""
 
 import asyncio
+import os
 import secrets
 from dataclasses import dataclass
 from pathlib import Path
@@ -218,9 +219,25 @@ async def wait_for_review(
     return "timeout", current.grill, 0
 
 
+def _adr_file(repo_path: str, adr_path: str) -> Path:
+    """The ADR's file, inside the repository. Its text is stored and shown to everyone on the
+    session, so `../` and absolute paths (links included) do not reach other files of this machine.
+
+    Written the way code scanning knows a checked path (CodeQL, py/path-injection):
+    `os.path.realpath`, which follows links, then `startswith`. `Path.resolve` and
+    `is_relative_to` would do the same and be reported."""
+    root = os.path.realpath(repo_path)
+    file = os.path.realpath(os.path.join(root, adr_path))
+    if not file.startswith(os.path.join(root, "")):  # the root with its separator: /repo is not /repo2
+        raise Refused(
+            f"{adr_path} is outside the repository {repo_path}; the ADR lies in the repo (path relative to it)"
+        )
+    return Path(file)
+
+
 def _read(repo_path: str, adr_path: str) -> str:
     try:
-        return (Path(repo_path) / adr_path).read_text()
+        return _adr_file(repo_path, adr_path).read_text()
     except (OSError, UnicodeDecodeError) as exc:
         raise Refused(f"no file {adr_path} in {repo_path}; write the ADR first (path relative to the repo)") from exc
 
@@ -237,8 +254,8 @@ def adr_text(grill: GrillSession, state: AdrState) -> str | None:
     if state.revisions:
         return state.revisions[-1].content
     try:
-        return (Path(grill.repo_path) / grill.adr_path).read_text()
-    except OSError, UnicodeDecodeError:
+        return _read(grill.repo_path, grill.adr_path)
+    except Refused:
         return None
 
 

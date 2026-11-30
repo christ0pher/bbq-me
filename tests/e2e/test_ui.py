@@ -242,6 +242,10 @@ def test_grill_plan_execute_in_the_browser(page: Page, live_server: str, api: ht
     expect(wide.locator(".d2h-file-wrapper")).to_be_visible(timeout=10_000)
     expect(wide.get_by_role("heading", name="Add tokens table")).to_be_visible()
     assert wide.locator(".modal-box").bounding_box()["width"] > 1300  # nearly the whole 1400px window
+    # diff2html places line numbers absolutely: anchored inside what scrolls, they move with their lines.
+    assert wide.locator(".d2h-code-linenumber").first.evaluate(
+        "cell => cell.offsetParent.closest('[data-wide-commit]') !== null"
+    )
     expect(wide.locator(".d2h-code-linenumber.has-comment")).to_have_count(1)  # the line commented above
     wide.locator(".d2h-code-linenumber", has_text="1").first.click()
     expect(page.locator("#comment-dialog textarea")).to_be_visible()  # on top of the wide dialog

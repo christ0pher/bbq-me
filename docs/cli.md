@@ -66,7 +66,7 @@ the link, or open it for them (CLI-002), and wait again.
 | CLI-022 | `bbq-me grill wait [--timeout S]` | Blocks until the user sends an answer; prints every new answer with its context and what is still open (marks them read). Once the ADR is registered and nothing is open: waits for the user's review instead, and returns when they comment on the ADR or approve it (then the plan phase starts). Exit 3 on timeout. |
 | CLI-023 | `bbq-me grill answers` | Every question with the answer sent so far. |
 | CLI-024 | `bbq-me grill status` | Questions answered/open and the ADR. |
-| CLI-025 | `bbq-me grill done --adr PATH` | Registers the ADR (path relative to the repository; the file must exist; every question answered). The user reviews it first; the session moves to the plan phase when they approve it (`grill wait` says so). Refused when an ADR is already registered. |
+| CLI-025 | `bbq-me grill done --adr PATH` | Registers the ADR (path relative to the repository; the file must exist inside it; every question answered). The user reviews it first; the session moves to the plan phase when they approve it (`grill wait` says so). Refused when an ADR is already registered. |
 | CLI-026 | `bbq-me grill revise [--adr PATH]` | After the user's comments on the ADR: you rewrote the file; records the new text, and the UI marks the lines you changed. `--adr` only if the file moved. Refused when nothing changed. |
 
 ## Plan

@@ -15,11 +15,13 @@ from bbq_me.platform.web import (
     LANG_COOKIE,
     auth_cookie,
     get_platform,
+    local_path,
     render,
     require_api_token,
     require_ui_auth,
     sse_message,
     sse_response,
+    token_ok,
     ui_event,
 )
 
@@ -35,18 +37,18 @@ async def index() -> Response:
 async def login(request: Request, token: str, next: str = "/ui/sessions") -> Response:
     """The one-time URL `bbq-me serve`/`open` launches: sets the UI cookie."""
     platform = get_platform(request)
-    if token != platform.token:
+    if not token_ok(platform, token):
         return PlainTextResponse("Wrong token. Run `bbq-me open`.", status_code=401)
-    target = next if next.startswith("/") and not next.startswith("//") else "/ui/sessions"
-    response = RedirectResponse(target, status_code=303)
-    response.set_cookie(auth_cookie(request), token, httponly=True, samesite="strict", max_age=60 * 60 * 24 * 30)
+    response = RedirectResponse(local_path(next, "/ui/sessions"), status_code=303)
+    response.set_cookie(
+        auth_cookie(request), platform.token, httponly=True, samesite="strict", max_age=60 * 60 * 24 * 30
+    )
     return response
 
 
 @router.post("/ui/lang")
 async def set_language(lang: Annotated[str, Form()], next: Annotated[str, Form()] = "/") -> Response:
-    target = next if next.startswith("/") and not next.startswith("//") else "/"
-    response = RedirectResponse(target, status_code=303)
+    response = RedirectResponse(local_path(next, "/"), status_code=303)
     if lang in i18n.LANGUAGES:
         response.set_cookie(LANG_COOKIE, lang, samesite="strict", max_age=60 * 60 * 24 * 365)
     return response

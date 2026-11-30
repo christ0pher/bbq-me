@@ -204,10 +204,8 @@ class AnswerInput(BaseModel):
 
 # --- parsing the agent's Markdown ------------------------------------------------
 
-_HEADING = re.compile(r"^(#{1,2})\s+(.*?)\s*#*\s*$")
-_OPTION = re.compile(r"^(choices|options|recommended|why|multi|after)\s*:\s*(.*)$", re.IGNORECASE)
+_OPTION = re.compile(r"(choices|options|recommended|why|multi|after)\s*:", re.IGNORECASE)
 _FENCE = re.compile(r"^\s*(```|~~~)")
-_SECTION = re.compile(r"^###\s+(.*?)\s*#*\s*$")
 _SECTIONS = {
     "context": "context",
     "background": "context",
@@ -219,6 +217,18 @@ _SECTIONS = {
 
 def _split(value: str) -> tuple[str, ...]:
     return tuple(part.strip() for part in value.split("|") if part.strip())
+
+
+def _heading(line: str) -> tuple[int, str]:
+    """`## Title ##` -> (2, "Title"); (0, "") for a line that is no heading of level 1 to 3.
+
+    String methods on purpose: a pattern for the whole line tries every way to share out a
+    run of spaces, and one line of a few thousand spaces then holds the server for minutes.
+    """
+    level = len(line) - len(line.lstrip("#"))
+    if not 1 <= level <= 3 or not line[level : level + 1].isspace():
+        return 0, ""
+    return level, line[level:].strip().rstrip("#").rstrip()
 
 
 def parse_round(markdown: str) -> RoundDraft:
@@ -234,27 +244,27 @@ def parse_round(markdown: str) -> RoundDraft:
     for line in markdown.splitlines():
         if _FENCE.match(line):
             in_fence = not in_fence
-        heading = None if in_fence else _HEADING.match(line)
-        if heading and heading.group(1) == "##":
-            current = {"title": heading.group(2), "body": [], "context": [], "sources": [], "options": {}}
+        level, text = (0, "") if in_fence else _heading(line)
+        if level == 2:
+            current = {"title": text, "body": [], "context": [], "sources": [], "options": {}}
             section = "body"
             questions.append(current)
             in_options = True
             continue
-        if heading and heading.group(1) == "#" and current is None and title is None:
-            title = heading.group(2)
+        if level == 1 and current is None and title is None:
+            title = text
             continue
         if current is None:
             intro.append(line)
             continue
-        option = _OPTION.match(line.strip()) if in_options and not in_fence else None
+        stripped = line.strip()
+        option = _OPTION.match(stripped) if in_options and not in_fence else None
         if option:
-            current["options"][option.group(1).lower()] = option.group(2).strip()  # type: ignore[index]
+            current["options"][option.group(1).lower()] = stripped[option.end() :].strip()  # type: ignore[index]
             continue
         in_options = False
-        named = None if in_fence else _SECTION.match(line)
-        if named and named.group(1).strip().lower() in _SECTIONS:
-            section = _SECTIONS[named.group(1).strip().lower()]
+        if level == 3 and text.lower() in _SECTIONS:
+            section = _SECTIONS[text.lower()]
             continue
         current[section].append(line)  # type: ignore[union-attr]
 

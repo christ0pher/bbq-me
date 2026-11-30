@@ -2,7 +2,7 @@
 
 bbq-me lets a coding agent grill the user, build an implementation plan with
 them and report the execution, while the user follows and steers it in a live web
-UI. Decisions: `docs/adr/` (start with 0001–0004; the grill works as in 0006, the layout and pause as in 0007, review gates and the complexity estimate as in 0008, the execution focus and the ADR as a document as in 0009, the ADR review before the plan as in 0010, several people on one bbq-me as in 0011, following the execution (in review, file progress, larger view) as in 0012, a closed browser tab as in 0013, branches and releases as in 0014). CLI reference: `docs/cli.md`.
+UI. Decisions: `docs/adr/` (start with 0001–0004; the grill works as in 0006, the layout and pause as in 0007, review gates and the complexity estimate as in 0008, the execution focus and the ADR as a document as in 0009, the ADR review before the plan as in 0010, several people on one bbq-me as in 0011, following the execution (in review, file progress, larger view) as in 0012, a closed browser tab as in 0013, branches and releases as in 0014, the merge into `main` as the release as in 0015). CLI reference: `docs/cli.md`.
 Event contracts between slices: `docs/events.md`.
 
 ## Hard rules
@@ -28,13 +28,17 @@ Event contracts between slices: `docs/events.md`.
 7. **Two branches.** Small commits on `develop`; push only after
    `devenv test` (= `check`) passed at that commit, locally. `main` is what is
    released: it changes only through a pull request from `develop` (merge
-   commit), and a release is a signed `v*` tag on `main`
+   commit), and that merge is the release: `release.yml` makes the tag
+   `v*` and the GitHub release from the version the code carries, which
+   `bump-version X.Y.Z` sets on `develop` first
    ([docs/RELEASING.md](docs/RELEASING.md)). GitHub Actions run for pull
-   requests and tags as a guardrail, never as the check for everyday work.
+   requests and for the release as a guardrail, never as the check for
+   everyday work.
    What GitHub enforces is in `.github/rulesets/` and `.github/settings/`,
    applied with `tools/github-settings.sh`. A change a user will notice gets a
    line under `Unreleased` in `CHANGELOG.md`.
-   ([ADR 0014](docs/adr/0014-branches-and-releases.md))
+   ([ADR 0014](docs/adr/0014-branches-and-releases.md),
+   [ADR 0015](docs/adr/0015-a-merge-into-main-is-the-release.md))
 
 `lint-imports` enforces 2, 3 and the platform's independence.
 
@@ -84,6 +88,7 @@ build-css              Tailwind + daisyUI -> src/bbq_me/platform/static/app.css 
 vendor-sync --update   after bumping a version in vendor.toml (commit files + lock)
 i18n extract && i18n update && (translate de) && i18n compile
 uv run pytest -m e2e   Playwright browser tests
+bump-version X.Y.Z     the next version: its three places, the changelog, uv.lock (merging develop into main releases it)
 ```
 
 ## Adding a slice

@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from bbq_me.kernel import Refused
@@ -31,6 +33,22 @@ recommended: Nothing for now
 """
 
 GRILL = GrillSession(session_id="s_1", phase="grill", repo_path="/repo")
+
+
+def test_a_long_run_of_spaces_does_not_slow_the_parser_down():
+    # Patterns for whole lines took seconds for lines like these and minutes for longer ones,
+    # and a server that parses answers nobody else.
+    gap = " " * 3000
+    started = time.perf_counter()
+    with pytest.raises(ValueError, match="title"):  # too long a title, known at once
+        core.parse_round(f"## Which a{gap}b\n")
+    draft = core.parse_round(
+        f"# Round a{gap}b\n\n## Which?{gap}##\nchoices:{gap}x | y\nwhy:{gap}z\n\n### Context{gap}#\nBecause.\n"
+    )
+    assert time.perf_counter() - started < 1
+    question = draft.questions[0]
+    assert (draft.title, question.title, question.choices) == (f"Round a{gap}b", "Which?", ("x", "y"))
+    assert (question.why, question.context) == ("z", "Because.")
 
 
 def test_parse_round_reads_title_intro_and_question_kinds():
