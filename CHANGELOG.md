@@ -29,6 +29,14 @@ the user and their agent have, so this hardens bbq-me; nobody else could reach i
   change (new, modify, delete, rename). In the graph view the colour says what the plan
   leaves of the file. The amber badge of a rename is readable on the light page.
 
+### Project
+
+- **A merge into `main` is the release** (ADR 0015). `release.yml` runs for the merge, reads
+  the version from the code, builds the package and makes the tag `v*` and the GitHub
+  release; nobody tags by hand, and the tag is not signed any more. A pull request into
+  `main` whose version is released already fails its check. `bump-version X.Y.Z` writes the
+  next version into its three places, the changelog and the lock file.
+
 ### Fixed
 
 - **Line numbers in the larger view of a diff** move with their lines. They stayed where

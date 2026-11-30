@@ -72,8 +72,8 @@ The hard rules are in [CLAUDE.md](CLAUDE.md); `lint-imports` enforces three of t
 
 - **`develop`** is where the work happens, and where pull requests go.
 - **`main`** holds releases only, and is the default branch: what people install is what was
-  released. It receives `develop` at a release, and the tags `v*` point at it. A pull request
-  into `main` from anything but this repository's `develop` or a branch of it named
+  released. Merging `develop` into it is the release, and the tags `v*` point at it. A pull
+  request into `main` from anything but this repository's `develop` or a branch of it named
   `release/...` or `hotfix/...` fails a check.
 
 To send a change: fork the repository, make a branch from `develop`, commit, run `check`, and

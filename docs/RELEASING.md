@@ -1,110 +1,82 @@
 # Releasing
 
-The checklist a maintainer follows for a release. The decision behind it is
-[ADR 0014](adr/0014-branches-and-releases.md); what protects the repository and what does
-not is in [SECURITY.md](../SECURITY.md).
+What a maintainer does for a release. The decisions behind it are
+[ADR 0014](adr/0014-branches-and-releases.md) (the branches) and
+[ADR 0015](adr/0015-a-merge-into-main-is-the-release.md) (the merge is the release); what
+protects the repository and what does not is in [SECURITY.md](../SECURITY.md).
 
-A release is a signed tag `vX.Y.Z` on `main`. The tag starts
-[release.yml](../.github/workflows/release.yml), which checks it, builds the package and
-makes the GitHub release. Nothing is published to a registry: people install from the
-repository (`uvx --from git+https://github.com/christ0pher/bbq-me bbq-me`, the Claude Code
-plugin marketplace, the flake), and `main` is its default branch, so what they get is what
-was released.
+`main` receives releases only, so merging the pull request from `develop` into `main` is
+the release: the merge starts [release.yml](../.github/workflows/release.yml), which checks
+the version the code carries, builds the package, and makes the tag `vX.Y.Z` and the GitHub
+release. Nothing is published to a registry: people install from the repository
+(`uvx --from git+https://github.com/christ0pher/bbq-me bbq-me`, the Claude Code plugin
+marketplace, the flake), and `main` is its default branch, so what they get is what was
+released.
 
 ## A release
 
-1. **On `develop`: the version**, in three places (a test holds them equal):
-   `version` in `pyproject.toml`, `__version__` in `src/bbq_me/__init__.py` and `version` in
-   `plugin/.claude-plugin/plugin.json`. Then the lock file:
+1. **On `develop`: the version.**
 
    ```sh
-   uv lock
+   bump-version X.Y.Z
    ```
 
-2. **On `develop`: the changelog.** In `CHANGELOG.md` the section `## [Unreleased]` becomes
-   `## [X.Y.Z] - YYYY-MM-DD`, and a new, empty `## [Unreleased]` goes above it. The same test
-   asks for the version's section.
-3. **On `develop`: the checks**, then the push.
+   It writes the version into its three places (`version` in `pyproject.toml`,
+   `__version__` in `src/bbq_me/__init__.py`, `version` in
+   `plugin/.claude-plugin/plugin.json`), turns `## [Unreleased]` in `CHANGELOG.md` into
+   `## [X.Y.Z] - YYYY-MM-DD` under a new, empty `## [Unreleased]`, and runs `uv lock`. It
+   refuses a version that is not after the current one, and a changelog with nothing under
+   `Unreleased`. It commits nothing.
+2. **On `develop`: the checks**, the commit, the push.
 
    ```sh
    devenv test
    uv run pytest -m e2e
+   git commit -am "bbq-me X.Y.Z"
    git push origin develop
    ```
 
-4. **`develop` into `main`.** Which way depends on whether the rulesets are applied (see
-   "Once the repository is public").
+3. **The pull request from `develop` into `main`**, named after the version. Every check
+   must pass: all 5 are required, and nobody bypasses them on `main`. One of them, "main
+   receives releases only", also refuses a version that is released already, so a pull
+   request without step 1 cannot be merged. `main` takes merge commits only.
+4. **Merge it. That is the release.** The merge is a push to `main`, which starts
+   `release.yml`:
+   - *main carries a new version*: the version is the same in its three places, has its
+     section in `CHANGELOG.md`, and has no tag on another commit;
+   - *the package builds and runs*: the wheel and the source distribution build, and the
+     flake's package says that version;
+   - *the tag and the GitHub release*: the tag `vX.Y.Z` on the merge commit, and the release
+     `vX.Y.Z` with the changelog's section as its notes.
 
-   While they are not (the repository is private, or the script has not been applied),
-   `main` is moved forward by a push, without a merge commit:
-
-   ```sh
-   git switch main
-   git merge --ff-only develop
-   git push origin main
-   ```
-
-   Once they are, `main` takes no push: open a pull request from `develop` into `main`,
-   named after the version. Every check must pass: all 5 are required, and nobody bypasses
-   them on `main`. `main` takes merge commits only. Merge it.
-5. **The tag**, signed ("Signing a tag" below), on the commit `main` is at:
-
-   ```sh
-   git switch main
-   git pull --ff-only
-   git tag -s vX.Y.Z -m "bbq-me X.Y.Z"
-   git tag -v vX.Y.Z
-   git push origin vX.Y.Z
-   ```
-
+   A run that failed half way can be run again: what is there already is left as it is.
    Once the rulesets are applied a tag `v*` cannot be moved or deleted. A mistake is mended
    by the next version, not by a new tag of the same name.
-6. **The workflow** `release.yml` starts with the tag:
-   - *the tag is a release of main*: the tag's commit is on `main`, the tag is the version
-     in the three places of step 1, `CHANGELOG.md` has that version's section;
-   - *the package builds and runs*: the wheel and the source distribution build, and the
-     flake's package says the tag's version;
-   - *the GitHub release*: the release `vX.Y.Z` with the changelog's section as its notes.
 
-   A run that failed half way can be run again.
-7. **Back to `develop`**, where `main` got a merge commit (the pull request's): `develop`
-   takes it, so nothing on `main` is missing there. After a fast-forward push the two
-   branches are the same commit already.
-
-   ```sh
-   git switch develop
-   git merge main
-   git push origin develop
-   ```
-
-## Signing a tag
-
-`git tag -s` signs with the key git is told about, an SSH key or a GPG key. Once, in this
-repository (or with `--global` for every repository):
+`main` now has the pull request's merge commit, which `develop` does not. The next release
+merges all the same. To have the commit on `develop` too:
 
 ```sh
-# an SSH key (git 2.34 or later): the public key's file
-git config gpg.format ssh
-git config user.signingkey ~/.ssh/KEY.pub
-
-# or a GPG key: its id
-git config --unset gpg.format
-git config user.signingkey KEYID
+git switch develop
+git merge main
+git push origin develop
 ```
 
-`git tag -v vX.Y.Z` verifies a tag. For a GPG key that needs nothing more. For an SSH key
-git must know whose keys to trust: a file with a line for each signer, the signer's address
-as in `user.email` followed by the public key, named in `gpg.ssh.allowedSignersFile`;
-without it git cannot verify an SSH signature and says so.
+While the rulesets are not applied (the repository is private, or the script has not been
+applied), `main` can be moved forward by a push instead of a pull request
+(`git switch main && git merge --ff-only develop && git push origin main`). That push is
+the release just the same.
 
-```sh
-git config gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers
-```
+## The tag
 
-GitHub shows the tag as verified when the public key is on the maintainer's account: a GPG
-key under Settings, "SSH and GPG keys"; an SSH key in the same place, added as a signing
-key (a key that is there for authentication can be added a second time for signing).
-Nothing in the repository or the workflow checks the signature (SECURITY.md).
+Nobody makes a release's tag by hand. The workflow creates it with its own token, on the
+commit the merge made on `main`, so the tag is not signed. What stands behind a release
+instead: the commit is on `main`, which changes only through a pull request with every
+check passed, and GitHub signs the merge commit it makes for a pull request merged there.
+
+Do not create a tag `v*` yourself. A tag of the next version on another commit makes that
+version's release fail (the workflow refuses to release a version from two commits), and
+the tag cannot be removed: the version is lost and the next one has to be taken.
 
 ## Once the repository is public
 
@@ -126,10 +98,18 @@ approval of forks' workflows exist only for a public repository.
    there: every ruleset must read "as its file", and no active ruleset may be without a
    file. Run the script again whenever a payload changed, and after a job of a workflow was
    renamed (the rulesets name the jobs; `tests/test_release.py` fails when they differ).
-3. **What no script sets.** Two-factor authentication on the maintainer's GitHub account;
-   the signing key on that account ("Signing a tag").
+3. **What no script sets.** Two-factor authentication on the maintainer's GitHub account.
+4. **A ruleset whose file is gone** is left as it is by the script, which says so. It is
+   removed by hand. `tags-creation` is one: it let only the admin role create a tag `v*`,
+   and the release workflow's token has no role that bypasses a rule, so with it in force
+   the release fails at the tag (ADR 0015).
 
-From then on `main` is changed by pull requests only (step 4 of a release), a tag `v*`
+   ```sh
+   gh api repos/christ0pher/bbq-me/rulesets --jq '.[] | "\(.id) \(.name)"'
+   gh api --method DELETE repos/christ0pher/bbq-me/rulesets/ID
+   ```
+
+From then on `main` is changed by pull requests only (step 3 of a release), a tag `v*`
 stays where it is, and what the next section says holds.
 
 ## What the rules mean for the work
@@ -152,7 +132,8 @@ stays where it is, and what the next section says holds.
 
 ## Afterwards
 
-- The GitHub release is there, with the changelog's section, and the tag shows as verified.
+- The GitHub release is there, with the changelog's section, and its tag is on `main`'s
+  merge commit.
 - A fresh install runs: `uvx --from git+https://github.com/christ0pher/bbq-me@vX.Y.Z bbq-me version`
   prints the version.
 - Once the settings are applied: `tools/github-settings.sh christ0pher/bbq-me` prints the

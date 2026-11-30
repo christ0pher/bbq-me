@@ -3,7 +3,10 @@
 ## Status
 
 Accepted (2026-11-29). Replaces the trunk-based flow of hard rule 7 (commits straight to
-`main`, CI only on release tags).
+`main`, CI only on release tags). How a release is made was changed by
+[ADR 0015](0015-a-merge-into-main-is-the-release.md): the merge into `main` is the release,
+the tag is the workflow's and not signed, and the ruleset `tags-creation` is gone. What is
+said about those below is how it was decided here.
 
 ## Context and Problem Statement
 

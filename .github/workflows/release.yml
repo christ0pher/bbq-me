@@ -1,59 +1,70 @@
-# A release (ADR 0014; the checklist is docs/RELEASING.md): a pushed tag `vX.Y.Z` is checked
-# (its commit is on main, it names the version the code carries, the changelog has that
-# version), the package is built from the tag, and a GitHub release is made from the
-# changelog's section. Nothing is published to a registry: people install from the tag.
-# The job that may write (the release) compiles and runs nothing of the project.
+# A release (ADR 0015; docs/RELEASING.md): main receives releases only, so a push to main,
+# which is the merge of a pull request, is one. The version the code carries is checked (the
+# same in its three places, with its section in the changelog, not released from another
+# commit), the package is built from that commit, and the tag `vX.Y.Z` and the GitHub release
+# are made from it, with the changelog's section as the notes. Nothing is published to a
+# registry: people install from the repository.
+# The job that may write (the tag and the release) compiles and runs nothing of the project.
+# A run that failed half way can be run again: a release that exists is left as it is.
 name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
   contents: read
 
-# A group for each tag: a release is never cancelled and never waits for another tag's.
+# One release at a time, in the order main received them; none is cancelled.
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release
   cancel-in-progress: false
 
 jobs:
   verify:
-    name: the tag is a release of main
+    name: main carries a new version
     runs-on: ubuntu-26.04
     timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Every branch's history: the tag's commit is looked for on main.
+          # The whole history with its tags: a tag of this version is looked for.
           fetch-depth: 0
           persist-credentials: false
-      - name: The tag's commit is on main, its name is the version, the changelog has it
+      - name: The version is the same everywhere, in the changelog, and not released elsewhere
+        id: version
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          if ! git merge-base --is-ancestor HEAD origin/main; then
-            echo "::error::the tag's commit is not on main"
-            exit 1
-          fi
-          project=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n 1)
-          if [ "$project" != "$version" ]; then
-            echo "::error::the tag and the version in pyproject.toml differ"
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n 1)
+          # Three numbers and nothing else: the version becomes the name of a tag.
+          if ! printf '%s\n' "$version" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+'; then
+            echo "::error::the version in pyproject.toml is not X.Y.Z"
             exit 1
           fi
           if ! grep -qF "__version__ = \"$version\"" src/bbq_me/__init__.py; then
-            echo "::error::the tag and __version__ in src/bbq_me/__init__.py differ"
+            echo "::error::pyproject.toml and __version__ in src/bbq_me/__init__.py differ"
             exit 1
           fi
           if ! grep -qF "\"version\": \"$version\"" plugin/.claude-plugin/plugin.json; then
-            echo "::error::the tag and the plugin's version in plugin/.claude-plugin/plugin.json differ"
+            echo "::error::pyproject.toml and the plugin's version in plugin/.claude-plugin/plugin.json differ"
             exit 1
           fi
-          if ! grep -q "^## \[$version\]" CHANGELOG.md; then
-            echo "::error::CHANGELOG.md has no section for this version"
+          if ! grep -q "^## \[$version\] - " CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for $version"
             exit 1
           fi
+          # A tag of this version on this commit is this release, run again. On another
+          # commit the version was released before: main got a change without a new one.
+          if git rev-parse --quiet --verify "refs/tags/v$version" > /dev/null; then
+            if [ "$(git rev-list -n 1 "refs/tags/v$version")" != "$GITHUB_SHA" ]; then
+              echo "::error::v$version is released already, from another commit: main needs a new version (bump-version, docs/RELEASING.md)"
+              exit 1
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
-  # The wheel and the flake's package, built from the tag and started once. This job runs
+  # The wheel and the flake's package, built from the commit and started once. This job runs
   # the build, so it has the workflow's read-only token and nothing else.
   package:
     name: the package builds and runs
@@ -73,34 +84,38 @@ jobs:
       - name: The wheel and the source distribution
         run: devenv shell -- uv build
       - name: The flake's package says its version
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
           said=$(nix run . -- version | tail -n 1)
-          test "v$said" = "$GITHUB_REF_NAME"
+          test "$said" = "$VERSION"
 
   github-release:
-    name: the GitHub release
-    needs: package
+    name: the tag and the GitHub release
+    needs: [verify, package]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
-      contents: write # creating the release
+      contents: write # creating the tag and the release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The release, with the changelog's section as its notes
+      - name: The release on this commit, with the changelog's section as its notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          awk -v head="## [$version]" 'index($0, head) == 1 { on = 1; next } on && /^## \[/ { exit } on { print }' CHANGELOG.md > notes.md
+          tag="v$VERSION"
+          awk -v head="## [$VERSION]" 'index($0, head) == 1 { on = 1; next } on && /^## \[/ { exit } on { print }' CHANGELOG.md > notes.md
           if ! [ -s notes.md ]; then
-            echo "::error::CHANGELOG.md has nothing under this version"
+            echo "::error::CHANGELOG.md has nothing under $VERSION"
             exit 1
           fi
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            echo "the release $GITHUB_REF_NAME exists already"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "the release $tag exists already"
           else
-            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+            # Creates the tag on this commit if it is not there, and the release on the tag.
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
           fi

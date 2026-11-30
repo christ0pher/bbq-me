@@ -79,6 +79,15 @@ in
   # gettext catalogs (en, de): extract -> update .po -> compile .mo (committed).
   scripts.i18n.exec = ''uv run python "$DEVENV_ROOT/tools/i18n.py" "$@"'';
 
+  # The next version in every place that names it, then the lock file (docs/RELEASING.md).
+  # Merging develop into main with that version is the release (ADR 0015).
+  scripts.bump-version.exec = ''
+    set -euo pipefail
+    cd "$DEVENV_ROOT"
+    uv run python tools/bump_version.py "$@"
+    uv lock
+  '';
+
   # Everything CI runs, in the same order.
   scripts.check.exec = ''
     set -euo pipefail
