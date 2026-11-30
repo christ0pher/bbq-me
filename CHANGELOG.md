@@ -28,6 +28,9 @@ the user and their agent have, so this hardens bbq-me; nobody else could reach i
   they were while the diff scrolled under them, so a number no longer named its line.
 - **The larger view** takes the whole window on any screen; it was capped, which left wide
   margins on a large monitor.
+- **File paths are shown whole**: in a step of the plan and in the files of a step of the
+  execution the path has the width of the card, and what happens to the file stands below
+  it, in full. The header of a diff and the path of the ADR wrap instead of being cut off.
 
 ## [0.1.0] - 2026-11-29
 

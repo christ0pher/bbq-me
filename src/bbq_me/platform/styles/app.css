@@ -559,6 +559,18 @@
 .d2h-wrapper .d2h-file-name {
   color: var(--color-base-content);
 }
+/* A path is shown whole: it wraps instead of ending in an ellipsis. */
+.d2h-wrapper .d2h-file-header {
+  height: auto;
+  min-height: 35px;
+}
+.d2h-wrapper .d2h-file-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.d2h-wrapper .d2h-file-name-wrapper > svg {
+  flex-shrink: 0;
+}
 .d2h-wrapper .d2h-code-line,
 .d2h-wrapper .d2h-code-side-line {
   /* Line backgrounds span the whole scroll width, not only the text. */

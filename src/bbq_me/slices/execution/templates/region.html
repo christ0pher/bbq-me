@@ -201,9 +201,12 @@
                   {% elif f.state == 'changing' %}<span class="file-changing size-2.5 rounded-full bg-primary"></span>
                   {% else %}<span class="size-2.5 rounded-full border border-base-content/40"></span>{% endif %}
                 </span>
-                <code class="min-w-0 font-mono text-sm break-all {{ 'text-base-content/70' if idle }}">{{ f.path }}</code>
-                <span class="hidden min-w-0 flex-1 truncate text-sm text-base-content/70 sm:block" {% if f.description %}title="{{ f.description }}"{% endif %}>{{ change_name.get(f.change, f.change) }}{% if f.description %} · {{ f.description | inline }}{% endif %}</span>
-                <span class="ml-auto shrink-0 text-sm {{ 'font-medium' if f.state == 'changing' else 'text-base-content/75' }}">
+                {# The path has the row; what the plan does with the file stands below it, in full. #}
+                <span class="min-w-0 flex-1">
+                  <code class="block font-mono text-sm break-all {{ 'text-base-content/70' if idle }}">{{ f.path }}</code>
+                  <span class="block text-sm text-pretty text-base-content/70">{{ change_name.get(f.change, f.change) }}{% if f.description %} · {{ f.description | inline }}{% endif %}</span>
+                </span>
+                <span class="shrink-0 text-sm {{ 'font-medium' if f.state == 'changing' else 'text-base-content/75' }}">
                   {{ {'changed': _('committed'), 'changing': _('being changed'), 'planned': _('not changed') if s.status == 'done' else _('planned')}[f.state] }}
                 </span>
               </li>
@@ -215,7 +218,7 @@
               {% for f in extra %}
               <li class="flex items-baseline gap-2.5 py-0.5" data-file="{{ f.path }}" data-file-state="unplanned">
                 <span class="flex w-4 shrink-0 justify-center font-mono text-sm text-base-content/60" aria-hidden="true">+</span>
-                <code class="min-w-0 font-mono text-sm break-all">{{ f.path }}</code>
+                <code class="min-w-0 flex-1 font-mono text-sm break-all">{{ f.path }}</code>
               </li>
               {% endfor %}
             </ul>

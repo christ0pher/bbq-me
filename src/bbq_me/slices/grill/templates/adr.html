@@ -60,7 +60,7 @@
         <article aria-label="{{ grill.adr_path }}">
           <div class="doc-row" data-kind="head">
             <div class="doc-cell flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-base-content/70">
-              <span class="min-w-0 truncate font-mono">{{ grill.adr_path }}</span>
+              <span class="min-w-0 font-mono break-all">{{ grill.adr_path }}</span>
               {% if doc.rewritten %}
               <span class="flex items-center gap-2" id="adr-rewritten">
                 {% if doc.changed %}<span class="doc-change-key" aria-hidden="true"></span>{% endif %}
