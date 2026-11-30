@@ -8,6 +8,8 @@ and the formats). Each feature names the decision behind it in [docs/adr](docs/a
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-30
+
 ### Security
 
 Found by the code scanning of the repository. All of it needs the server's token, which only
