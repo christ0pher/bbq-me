@@ -548,6 +548,9 @@
   --d2h-change-label-color: var(--color-warning);
   --d2h-moved-label-color: var(--color-info);
   color: var(--color-base-content);
+  /* diff2html places line numbers absolutely. Anchored here they move with the diff in
+     whatever scrolls it (the larger view scrolls inside its dialog, not with the page). */
+  position: relative;
 }
 .d2h-wrapper .d2h-file-wrapper {
   @apply rounded-field;

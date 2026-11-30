@@ -22,6 +22,11 @@ the user and their agent have, so this hardens bbq-me; nobody else could reach i
 - **Login**: `next` only leads to a page of this server, and a token with letters outside
   ASCII is refused like any wrong token instead of failing with an error.
 
+### Fixed
+
+- **Line numbers in the larger view of a diff** move with their lines. They stayed where
+  they were while the diff scrolled under them, so a number no longer named its line.
+
 ## [0.1.0] - 2026-11-29
 
 The first release: everything below is new. It is a signed tag in the repository; nothing is
