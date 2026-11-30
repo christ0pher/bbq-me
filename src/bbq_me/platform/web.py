@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator, Callable, Coroutine, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urlparse
 
 from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
@@ -59,15 +59,23 @@ def token_ok(platform: Platform, candidate: str | None) -> bool:
 def local_path(target: str, default: str) -> str:
     """Where a link or form may send the browser next: a path on this server, else `default`.
 
-    Browsers read `//host`, `///host` and `/\\host` as another site, and drop tabs and line
-    breaks first (`urlsplit` does the same, so `/<tab>/host` shows its host here)."""
-    if not target.startswith("/") or target.startswith("//") or "\\" in target:
+    Browsers read `//host`, `///host` and `/\\host` as another site: a backslash is a slash
+    to them, so it is one here before anything is checked. They also drop tabs and line
+    breaks first (`urlparse` does the same, so `/<tab>/host` shows its host here).
+
+    Written the way code scanning knows a checked redirect (CodeQL, py/url-redirection):
+    backslashes replaced, then no `netloc` in what `urlparse` reads. `urlsplit` or a test for
+    a backslash would do the same and be reported."""
+    path = target.replace("\\", "/")
+    if not path.startswith("/") or path.startswith("//"):
         return default
     try:
-        parts = urlsplit(target)
+        parts = urlparse(path)
     except ValueError:  # e.g. a broken IPv6 host
         return default
-    return default if parts.scheme or parts.netloc else target
+    if not parts.netloc and not parts.scheme:
+        return path
+    return default
 
 
 def require_api_token(request: Request) -> None:

@@ -106,7 +106,10 @@ async def test_the_adr_lies_in_the_repository(api: httpx.AsyncClient, repo: Path
     secret.write_text("not for the session\n")
     (repo / "docs").mkdir()
     (repo / "docs/link.md").symlink_to(secret)
-    for path in ("../secret.txt", str(secret), "docs/../../secret.txt", "docs/link.md"):
+    beside = tmp_path / "repository"  # its name starts like the repository's ("repo")
+    beside.mkdir()
+    (beside / "adr.md").write_text("# next door\n")
+    for path in ("../secret.txt", str(secret), "docs/../../secret.txt", "docs/link.md", "../repository/adr.md"):
         refused = await api.post(f"/api/sessions/{sid}/grill/done", json={"adr_path": path})
         assert refused.status_code == 409 and "outside the repository" in refused.text, path
 

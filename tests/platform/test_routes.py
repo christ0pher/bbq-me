@@ -29,6 +29,9 @@ async def test_the_login_goes_on_to_a_page_of_this_server(anonymous: httpx.Async
     there = await anonymous.get("/login", params={"token": TOKEN, "next": "/ui/sessions/s_1?tab=plan"})
     assert (there.status_code, there.headers["location"]) == (303, "/ui/sessions/s_1?tab=plan")
     assert there.headers["set-cookie"].startswith(f"bbq_me_auth={TOKEN};")
+    # A backslash is a slash to a browser, so it is one here: still a page of this server.
+    backslash = await anonymous.get("/login", params={"token": TOKEN, "next": "/ui\\sessions"})
+    assert backslash.headers["location"] == "/ui/sessions"
 
 
 @pytest.mark.parametrize("target", ELSEWHERE)
