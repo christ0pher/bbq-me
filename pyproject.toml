@@ -30,7 +30,7 @@ Repository = "https://github.com/christ0pher/bbq-me"
 
 [dependency-groups]
 dev = [
-    "hypothesis==6.170.14",
+    "hypothesis==6.170.24",
     "import-linter==2.15",
     # Must match nixpkgs' playwright-driver (devenv's browsers): 1.61.x.
     "playwright==1.61.0",
